@@ -1,0 +1,97 @@
+"""Order a Steam wishlist with the same sort names as the library.
+
+Steam has no sort name for wishlist entries, but the wishlist page lets you
+type a position for each game. This module computes the target order (the
+order the games would have in the library) and checks the real wishlist
+against it through Steam's public ``IWishlistService/GetWishlist`` API.
+"""
+
+from __future__ import annotations
+
+import json
+import urllib.request
+from dataclasses import dataclass
+
+from . import registry
+from .order import display_key, sort_key
+from .steam import _APP_TAG, store_ids
+
+API = "https://api.steampowered.com/IWishlistService/GetWishlist/v1/?steamid={}"
+
+
+@dataclass(frozen=True)
+class Entry:
+    app: str
+    title: str
+    sort_name: str | None  # None: Steam would show the official title
+
+    @property
+    def key(self) -> tuple:
+        return sort_key(self.sort_name) if self.sort_name else display_key(self.title, True)
+
+
+def entries(wishlist_text: str) -> list[tuple[str, str]]:
+    """(app id, title) for every ``Title: https://store.steampowered.com/app/N`` line."""
+    out = []
+    for key_title, ids in _titles(wishlist_text):
+        out.extend((i, key_title) for i in ids)
+    return out
+
+
+def _titles(text: str):
+    for line in text.splitlines():
+        if "store.steampowered.com/app/" not in line:
+            continue
+        title = line.strip().lstrip("-* ").split(": http", 1)[0].strip()
+        yield title, store_ids(line)[registry.match_key(title)]
+
+
+def target_order(wishlist_text: str, mappings) -> list[Entry]:
+    """Wishlist games in the order they should have, using the registry's sort names."""
+    by_app, by_name = {}, {}
+    for m in mappings:
+        tag = _APP_TAG.match(m.real_name.strip())
+        if tag:
+            by_app[tag.group(2)] = m.sort_name
+        else:
+            by_name[registry.match_key(m.real_name)] = m.sort_name
+    out = []
+    for app, title in entries(wishlist_text):
+        sa = by_app.get(app) or by_name.get(registry.match_key(title))
+        out.append(Entry(app, title, sa))
+    return sorted(out, key=lambda e: e.key)
+
+
+def fetch(steamid: str, timeout: int = 30) -> dict[str, int]:
+    """App id -> position, from the public API (the wishlist must be public)."""
+    req = urllib.request.Request(API.format(steamid), headers={"User-Agent": "steam-sort"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return positions(json.load(r))
+
+
+def positions(api_response: dict) -> dict[str, int]:
+    items = api_response.get("response", {}).get("items", [])
+    return {str(i["appid"]): int(i.get("priority", 0)) for i in items}
+
+
+@dataclass
+class Check:
+    misplaced: list   # (wanted position, entry, current position)
+    missing: list     # entries not on the wishlist
+    extra: list       # app ids on the wishlist but not in the list
+    gaps: bool        # positions are not exactly 1..n
+
+    @property
+    def ok(self) -> bool:
+        return not (self.misplaced or self.missing or self.extra)
+
+
+def check(order: list[Entry], current: dict[str, int]) -> Check:
+    present = [e for e in order if e.app in current]
+    missing = [e for e in order if e.app not in current]
+    listed = {e.app for e in order}
+    extra = sorted(a for a in current if a not in listed)
+    ranked = sorted(present, key=lambda e: current[e.app])
+    misplaced = [(i, e, ranked.index(e) + 1) for i, e in enumerate(present, 1) if ranked[i - 1] != e]
+    gaps = sorted(current.values()) != list(range(1, len(current) + 1))
+    return Check(misplaced, missing, extra, gaps)

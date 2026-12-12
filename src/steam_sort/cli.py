@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
-from . import __version__, codes, registry, skill, validate
+from . import __version__, codes, registry, skill, steam, validate, wishlist
 from .order import compare, display_key, sort_key
 from .prefix import normalize_prefix
 
@@ -127,6 +128,142 @@ def cmd_skill(a) -> int:
     return 0
 
 
+def _cloudstorage(a):
+    return steam.find_cloudstorage(a.steam_dir, a.account)
+
+
+def _show_plan(plan, real) -> None:
+    for k, old, new in plan.set:
+        what = f"{old}  =>  {new}" if old else f"(none)  =>  {new}"
+        print(f"  set    {real.get(k, 'app ' + k)} (app {k}): {what}")
+    for k, old in plan.clear:
+        print(f"  clear  app {k}: {old}")
+    print(f"{len(plan.set)} to set, {len(plan.clear)} to clear, {plan.same} already right")
+
+
+def cmd_steam(a) -> int:
+    try:
+        cs = _cloudstorage(a)
+    except LookupError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    store = steam.Store.load(cs)
+    names = store.names()
+    if a.action == "where":
+        print(f"folder   {cs}")
+        print(f"account  {steam.account_id(cs)}  (SteamID64 {steam.steamid64(steam.account_id(cs))})")
+        print(f"names    {len(names)} active, {store.deleted()} removed")
+        q = steam.pending(cs)
+        print(f"upload   {'nothing pending' if not q else f'{len(q)} change(s) waiting for Steam to start'}"
+              f" (version {steam.namespace_version(cs)})")
+        running = steam.steam_running()
+        print(f"steam    {'running' if running else 'closed' if running is False else 'unknown'}")
+        return 0
+    if a.action == "export":
+        lines = [f"{sa} -> app {k}" for k, sa in sorted(names.items(), key=lambda kv: sort_key(kv[1]))]
+        text = "# Sort names currently in Steam (sort name -> app id)\n" + "".join(l + "\n" for l in lines)
+        if a.output:
+            open(a.output, "w", encoding="utf-8", newline="\n").write(text)
+            print(f"wrote {len(lines)} sort names to {a.output}")
+        else:
+            sys.stdout.write(text)
+        return 0
+
+    # apply / clear / verify need the wanted names
+    if a.action == "clear":
+        res = steam.Resolved()
+    else:
+        if not a.file:
+            print("error: give the 'sort name -> real name' file", file=sys.stderr)
+            return 1
+        lib = _read_text(a.library) if a.library else None
+        res = steam.resolve(registry.parse_text(_read_text(a.file)), lib, names)
+        if res.skipped:
+            print(f"skipped  {len(res.skipped)} game(s) not found in the library list or in Steam "
+                  "(not owned yet?):")
+            for m in res.skipped:
+                print(f"           line {m.line}: {m.real_name}")
+        for e in res.errors:
+            print(f"ERROR   {e}")
+        if res.errors:
+            print(f"{len(res.errors)} name(s) could not be matched to a game; nothing was changed")
+            return 1
+    clear_others = a.action == "clear" or a.clean
+
+    if a.action == "verify":
+        plan = steam.make_plan(store, res.wanted, clear_others)
+        q = steam.pending(cs)
+        if plan:
+            _show_plan(plan, res.real)
+            print("NOT OK: Steam does not have exactly these names")
+            return 1
+        if q:
+            print(f"Names are right, but {len(q)} change(s) are still waiting to upload: "
+                  "start Steam and wait a minute")
+            return 1
+        print(f"OK: {len(res.wanted)} sort names in Steam, all uploaded (version {steam.namespace_version(cs)})")
+        return 0
+
+    plan = steam.make_plan(store, res.wanted, clear_others)
+    _show_plan(plan, res.real)
+    if not plan:
+        print("Nothing to change.")
+        return 0
+    if not a.write:
+        print("Dry run: nothing was written. Add --write (with Steam closed) to apply.")
+        return 0
+    running = steam.steam_running()
+    if running:
+        print(f"error: {steam.running_note()}", file=sys.stderr)
+        return 1
+    if running is None and not a.force:
+        print("error: could not tell whether Steam is running; close it and add --force", file=sys.stderr)
+        return 1
+    copy = steam.backup(cs, a.backup_dir)
+    log = [f"{res.real.get(k, 'app ' + k)} (app {k}): {old}" for k, old, _ in plan.set if old]
+    log += [f"app {k}: {old}  (cleared)" for k, old in plan.clear]
+    (copy / "previous-names.txt").write_text("\n".join(log) + "\n", encoding="utf-8")
+    steam.write(cs, steam.apply_plan(store, plan), plan)
+    print(f"backup   {copy}")
+    print(f"written  {len(plan.keys)} change(s). Now start Steam, wait a minute, then run "
+          "'steam-sort steam verify' with the same file.")
+    return 0
+
+
+def cmd_wishlist(a) -> int:
+    maps = registry.parse_text(_read_text(a.registry)) if a.registry else []
+    order = wishlist.target_order(_read_text(a.file), maps)
+    if a.action == "order":
+        for i, e in enumerate(order, 1):
+            print(f"{i:>4}  {e.title}" + (f"   [{e.sort_name}]" if e.sort_name else ""))
+        return 0
+    try:
+        if a.json:
+            current = wishlist.positions(json.loads(_read_text(a.json)))
+        else:
+            sid = a.steamid
+            if not sid:
+                sid = steam.steamid64(steam.account_id(steam.find_cloudstorage(a.steam_dir, a.account)))
+            current = wishlist.fetch(sid)
+    except (LookupError, OSError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    c = wishlist.check(order, current)
+    for want, e, now in c.misplaced:
+        print(f"  move   {e.title}: position {now} -> {want}")
+    for e in c.missing:
+        print(f"  missing  {e.title} (app {e.app}) is not on the wishlist")
+    for app in c.extra:
+        print(f"  extra    app {app} is on the wishlist but not in the list")
+    if c.gaps:
+        print("  note   Steam's positions have gaps (games were removed); moving any game and back renumbers them")
+    if c.ok:
+        print(f"OK: the {len(order) - len(c.missing)} games are in the right order")
+        return 0
+    print(f"{len(c.misplaced)} out of place, {len(c.missing)} missing, {len(c.extra)} extra")
+    return 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="steam-sort", description=__doc__)
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -186,6 +323,39 @@ def main(argv=None) -> int:
     s.add_argument("--force", action="store_true", help="replace an existing copy (to update)")
     s.add_argument("-o", "--output", help="file to write (zip / prompt)")
     s.set_defaults(func=cmd_skill)
+
+    s = sub.add_parser("steam", help="read or write the sort names in your Steam folder (Steam closed)",
+                       description="Work with the sort names stored in Steam's own files. "
+                                   "Only 'apply --write' and 'clear --write' change anything, and they "
+                                   "make a backup first. See docs/apply-in-steam.md.")
+    s.add_argument("action", choices=["where", "export", "apply", "clear", "verify"],
+                   help="where: show the file and its state; export: list current names; "
+                        "apply: set the names from a file; clear: remove every sort name; "
+                        "verify: check Steam has exactly the names of a file")
+    s.add_argument("file", nargs="?", help="'sort name -> real name' file (apply, verify)")
+    s.add_argument("--library", help="list with store links ('Title: https://store.steampowered.com/app/N') "
+                                     "to find each game's app id")
+    s.add_argument("--clean", action="store_true",
+                   help="apply/verify: also remove every sort name that is not in the file")
+    s.add_argument("--write", action="store_true", help="really write (otherwise it is a dry run)")
+    s.add_argument("--force", action="store_true", help="write even if it cannot tell whether Steam is running")
+    s.add_argument("--backup-dir", help="where to put the backup (default: ~/steam-sort-backups)")
+    s.add_argument("--steam-dir", help="Steam folder, if it is not in the usual place")
+    s.add_argument("--account", help="account id (userdata folder name) if there are several")
+    s.add_argument("-o", "--output", help="export: file to write")
+    s.set_defaults(func=cmd_steam)
+
+    s = sub.add_parser("wishlist", help="order the wishlist like the library, and check it",
+                       description="order: the position each wishlist game should get. "
+                                   "check: compare with your real wishlist (public API).")
+    s.add_argument("action", choices=["order", "check"])
+    s.add_argument("file", help="wishlist with store links ('Title: https://store.steampowered.com/app/N')")
+    s.add_argument("--registry", help="'sort name -> real name' file with the sort names to use")
+    s.add_argument("--steamid", help="check: SteamID64 (default: taken from your Steam folder)")
+    s.add_argument("--json", help="check: saved GetWishlist API response instead of downloading it")
+    s.add_argument("--steam-dir", help=argparse.SUPPRESS)
+    s.add_argument("--account", help=argparse.SUPPRESS)
+    s.set_defaults(func=cmd_wishlist)
 
     a = ap.parse_args(argv)
     return a.func(a)
