@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steam-sort-names"
+version = "0.1.0"
+description = "Rules and a CLI for custom Steam library sort names that keep every franchise together and in order"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "liln0e" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/liln0e/steam-sort-names"
+
+[project.scripts]
+steam-sort = "steam_sort.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

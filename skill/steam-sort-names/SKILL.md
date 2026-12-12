@@ -1,0 +1,66 @@
+---
+name: steam-sort-names
+description: Create, audit or map custom Steam library sort names so every franchise stays together and in release/numbering order. Use when the user wants to organize a Steam library or wishlist by saga, or check sort names against a fixed registry.
+---
+
+# Steam sort names
+
+Steam sorts the library character by character, case-insensitively, using the
+custom *sort name* when one is set. This skill assigns sort names such as
+`Resident Evil 02-2`, `Resident Evil. Revelations 01` or `Resident Evil.. Resistance`
+so that each saga stays together and in the right order, while touching as few
+games as possible.
+
+The full rules are in [references/algorithm.md](references/algorithm.md). Read
+it entirely before the first run.
+
+## Inputs to ask for (or find in the project)
+
+1. Library list (official names, ideally with store links / AppIDs, in Steam's
+   displayed order).
+2. Wishlist (optional).
+3. Fixed registry: approved `sort name -> real name` lines. Always wins.
+4. Optional: licenses list (software, editions), list of known achievement-art games.
+
+If a list is missing, work with the others and say so at the end. Do not stop to
+ask for confirmation.
+
+## Workflow
+
+1. Read every input file completely.
+2. Step 0: copy registry lines; route themed categories (`Zx Achievements.`,
+   `Zy Software.`, `Zz Adult.`).
+3. Step 1: group by franchise and choose the prefix. Normalize it with
+   `steam-sort prefix "<title>"` when the CLI is available.
+4. Step 2: give each entry its slot (pillar `NN`, version `NN-k`, demo `NN-0`,
+   in-between `NN.5`, pack `NN-MM` / `NN-1+2`, sub-series `Prefix. Series NN`,
+   spin-off `Prefix.. Title`).
+5. Step 3: decide if the saga can keep its official names:
+   `steam-sort plan saga.txt --library library.txt` (exit code 0 = keep).
+   Without the CLI, apply the reliability rule by hand: an order decided by any
+   symbol other than space, hyphen or dot is not reliable.
+6. Step 4: verify. Write the proposal as `sort name -> real name` lines and run
+   `steam-sort check proposal.txt --library library.txt` and
+   `steam-sort diff registry.md proposal.txt`. Fix every error before answering.
+7. Answer with the output format in the reference (list, Unchanged, Skipped,
+   Count, Doubts, Rule proposal).
+
+## The CLI
+
+`pip install git+https://github.com/liln0e/steam-sort-names` gives the
+`steam-sort` command (Python 3.10+, no dependencies). It covers the deterministic
+parts: Steam ordering, reliability, prefix normalization, code syntax, saga
+contiguity, and registry differences. Judgement calls (what is a pillar, an arc,
+a spin-off) stay with you and the rules.
+
+## Pitfalls seen in practice
+
+* Steam skips a leading *The* / *A* on official titles (`The Forest` sorts under
+  F), so a saga can look split when it is not, and vice versa.
+* `Fallout 4` vs `Fallout: New Vegas` is decided by `:`. Never trust that order;
+  rename the saga.
+* An unrelated title can land between the main line and the spin-offs
+  (`Metro 03`, `Metro Exodus Something`, `Metro. Spin`): check with `--library`.
+* Keep the prefix identical: `Half Life` and `Half-Life` are two sagas to Steam.
+* Count everything: received = renamed + unchanged + skipped. A missing game is
+  the most common silent error.
