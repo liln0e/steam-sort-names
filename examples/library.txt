@@ -1,0 +1,11 @@
+# Every title in the library, as Steam shows it (official names)
+Fallout
+Fallout 4
+Fallout: New Vegas
+Fallout Shelter
+The Forest
+Sons Of The Forest
+Half-Life
+Half-Life 2
+Metro Exodus
+Resident Evil Village

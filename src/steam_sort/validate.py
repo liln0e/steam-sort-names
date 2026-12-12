@@ -1,0 +1,168 @@
+"""Deterministic checks on a list of sort names."""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from dataclasses import dataclass
+
+from . import codes
+from .order import clean, compare, display_key, sort_key
+from .prefix import normalize_prefix
+from .registry import Mapping, match_key
+
+
+@dataclass(frozen=True)
+class Issue:
+    level: str  # "error" | "warning"
+    message: str
+
+    def __str__(self) -> str:
+        return f"{self.level.upper():7} {self.message}"
+
+
+_LOOSE_TAIL = re.compile(r"^(?P<head>.+?) (?P<tail>\d[\d.\-+a-z]*)$")
+
+
+def _code_issues(m: Mapping, parsed: codes.SortName) -> list[Issue]:
+    issues = []
+    target = parsed.group if parsed.level else m.sort_name
+    if parsed.code is None and target:
+        t = _LOOSE_TAIL.match(target)
+        if t and not re.fullmatch(r"\d{2}\S*", t["tail"]) and len(t["tail"]) == 1:
+            issues.append(Issue("warning", f"line {m.line}: {m.sort_name!r} ends in a one-digit number; pillar codes use two digits ({t['tail'].zfill(2)})"))
+        elif t and re.fullmatch(r"\d{2}(?:[.\-]\S*)?", t["tail"]):
+            # Only tails shaped like a code (05, 05-1, 05.5 ...). Longer numbers
+            # such as years ("USA 2020", "Metro 2033") are part of the title.
+            try:
+                codes.Code.parse(t["tail"])
+            except ValueError as e:
+                issues.append(Issue("error", f"line {m.line}: {m.sort_name!r}: {e}"))
+    return issues
+
+
+def check(mappings: list[Mapping], library: list[str] | None = None) -> list[Issue]:
+    issues: list[Issue] = []
+    parsed = {m: codes.parse(m.sort_name) for m in mappings}
+
+    # 1. Duplicates
+    seen: dict[str, Mapping] = {}
+    for m in mappings:
+        k = clean(m.sort_name).casefold()
+        if k in seen:
+            issues.append(Issue("error", f"line {m.line}: sort name {m.sort_name!r} repeats line {seen[k].line}"))
+        seen[k] = m
+    real_seen: dict[str, Mapping] = {}
+    for m in mappings:
+        k = match_key(m.real_name)
+        if k in real_seen and real_seen[k].sort_name != m.sort_name:
+            issues.append(Issue("error", f"line {m.line}: {m.real_name!r} already mapped on line {real_seen[k].line}; tell the apps apart with '(app <id>)'"))
+        real_seen[k] = m
+
+    # 2. Code syntax
+    for m in mappings:
+        issues += _code_issues(m, parsed[m])
+
+    # 3. Prefix spelling must be identical across a saga
+    by_norm: dict[str, set[str]] = defaultdict(set)
+    sagas: dict[str, list[Mapping]] = defaultdict(list)
+    for m, p in parsed.items():
+        if p.code is None and p.level == 0:
+            continue  # standalone official-looking name, not part of a saga
+        by_norm[normalize_prefix(p.prefix).casefold()].add(p.prefix)
+        sagas[p.prefix].append(m)
+    for spellings in by_norm.values():
+        if len(spellings) > 1:
+            issues.append(Issue("error", "same saga written differently: " + ", ".join(sorted(spellings))))
+
+    # 4. Slot clashes inside each saga's main line
+    for prefix, items in sagas.items():
+        slots: dict[tuple, list[codes.Code]] = defaultdict(list)
+        for m in items:
+            p = parsed[m]
+            if p.level == 0 and p.code:
+                slots[p.code.slot].append(p.code)
+        for slot, cs in slots.items():
+            bare = [c for c in cs if c.sub is None and c.range_end is None]
+            if bare and len(cs) > 1:
+                issues.append(Issue("error", f"{prefix}: {bare[0]} has no suffix but shares its pillar with " + ", ".join(str(c) for c in cs if c is not bare[0]) + "; number them -1, -2 ..."))
+            if any(c.sub == 0 for c in cs) and bare:
+                issues.append(Issue("error", f"{prefix}: pillar {bare[0]} has a -0 entry, so the main game must be -1"))
+        # 5. Group levels must not skip (., then .., then ...)
+        levels = sorted({parsed[m].level for m in items if parsed[m].level})
+        if levels and levels != list(range(1, levels[-1] + 1)):
+            issues.append(Issue("warning", f"{prefix}: group levels {levels} skip a level; use ., .., ... without gaps"))
+
+    # 6. Each saga must stay together in Steam's order
+    issues += _contiguity(mappings, parsed, sagas, library or [])
+    return issues
+
+
+def _contiguity(mappings, parsed, sagas, library) -> list[Issue]:
+    renamed = {match_key(m.real_name) for m in mappings}
+    rows = [(sort_key(m.sort_name), parsed[m].prefix if parsed[m].prefix in sagas else None, m.sort_name) for m in mappings]
+    rows += [(display_key(n), None, n) for n in library if match_key(n) not in renamed]
+    rows.sort(key=lambda r: r[0])
+    issues = []
+    for prefix in sagas:
+        idx = [i for i, r in enumerate(rows) if r[1] == prefix]
+        if len(idx) < 2:
+            continue
+        intruders = [rows[i][2] for i in range(idx[0], idx[-1] + 1) if rows[i][1] != prefix]
+        if intruders:
+            issues.append(Issue("error", f"{prefix}: saga is split in Steam's order by " + ", ".join(repr(x) for x in intruders[:5])))
+    return issues
+
+
+@dataclass
+class Plan:
+    steam_order: list[str]
+    unreliable: list[tuple[str, str, str]]
+    in_order: bool
+    intruders: list[str]
+
+    @property
+    def keep_official(self) -> bool:
+        return self.in_order and not self.unreliable and not self.intruders
+
+
+def plan(intended: list[str], library: list[str] | None = None, ignore_articles: bool = True) -> Plan:
+    """Step 3 of the algorithm: can a saga keep its official names?
+
+    ``intended`` is the saga in the order it should appear (main line in
+    order, versions by release, demos before their game, tools after).
+    """
+    key = (lambda n: display_key(n, ignore_articles))
+    steam = sorted(intended, key=key)
+    unreliable = []
+    for a, b in zip(steam, steam[1:]):
+        c = compare(_strip(a, ignore_articles), _strip(b, ignore_articles))
+        if not c.reliable:
+            unreliable.append((a, b, c.reason))
+    intruders = []
+    if library:
+        own = {match_key(n) for n in intended}
+        lo, hi = key(steam[0]), key(steam[-1])
+        intruders = [n for n in library if match_key(n) not in own and lo < key(n) < hi]
+    return Plan(steam, unreliable, steam == list(intended), intruders)
+
+
+def _strip(name: str, ignore_articles: bool) -> str:
+    from .order import strip_article
+    return strip_article(name) if ignore_articles else clean(name)
+
+
+def diff(registry: list[Mapping], proposal: list[Mapping]) -> list[Issue]:
+    """Differences between a proposal and the fixed registry (registry wins)."""
+    reg = {match_key(m.real_name): m for m in registry}
+    issues = []
+    for m in proposal:
+        r = reg.get(match_key(m.real_name))
+        if r and r.sort_name != m.sort_name:
+            issues.append(Issue("error", f"{m.real_name!r}: proposal {m.sort_name!r} but registry fixes {r.sort_name!r} (line {r.line})"))
+    reg_names = {clean(m.sort_name).casefold(): m for m in registry}
+    for m in proposal:
+        r = reg_names.get(clean(m.sort_name).casefold())
+        if r and match_key(r.real_name) != match_key(m.real_name):
+            issues.append(Issue("error", f"{m.sort_name!r} is taken in the registry by {r.real_name!r} (line {r.line})"))
+    return issues

@@ -1,0 +1,59 @@
+from steam_sort import registry, validate
+
+
+def issues(text, library=None):
+    return [str(i) for i in validate.check(registry.parse_text(text), library)]
+
+
+def test_clean_list():
+    assert issues("A 01 -> A\nA 02 -> A 2\nA. Spin -> A Spin") == []
+
+
+def test_years_in_titles_are_not_codes():
+    assert issues("Zx Achievements. USA 2020 -> USA 2020\nMetro 2033 -> Metro 2033") == []
+    out = issues("A 05-03-1 -> A")
+    assert any("not a valid code" in i for i in out)
+
+
+def test_duplicate_sort_name():
+    out = issues("A 01 -> A\nA 01 -> A Remake")
+    assert any("repeats" in i for i in out)
+
+
+def test_prefix_spelling():
+    out = issues("Half Life 01 -> Half-Life\nHalf-Life 02 -> Half-Life 2")
+    assert any("written differently" in i for i in out)
+
+
+def test_bare_pillar_with_versions():
+    out = issues("A 01 -> A\nA 01-2 -> A Remastered")
+    assert any("no suffix" in i for i in out)
+
+
+def test_demo_needs_numbered_main_game():
+    out = issues("A 01-0 -> A Demo\nA 01 -> A")
+    assert any("-0 entry" in i for i in out)
+
+
+def test_saga_split_by_other_game():
+    text = "Metro 01 -> Metro 2033\nMetro. Spin -> Metro Spin"
+    out = issues(text, ["Metro 2033", "Metro Spin", "Metro Exodus"])
+    assert any("split" in i for i in out)
+
+
+def test_markdown_only_reads_code_blocks():
+    md = "Intro a -> b\n```\nA 01 -> A\n```\n"
+    assert [m.sort_name for m in registry.parse_text(md)] == ["A 01"]
+
+
+def test_plan():
+    assert validate.plan(["The Forest", "Sons Of The Forest"]).keep_official
+    p = validate.plan(["Fallout", "Fallout: New Vegas", "Fallout 4"])
+    assert not p.keep_official and p.unreliable
+
+
+def test_diff():
+    reg = registry.parse_text("X 03 -> X Infinite")
+    prop = registry.parse_text("X 04 -> X Infinite\nX 03 -> X Other")
+    out = [str(i) for i in validate.diff(reg, prop)]
+    assert len(out) == 2
