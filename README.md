@@ -57,6 +57,9 @@ So I wrote my own sorting rules, to my taste:
 The rules grow with my library. Every time a new game doesn't fit, I refine
 them and write the decision down in the registry, so the next one is easy.
 
+My own library is where all of this gets tested. If you want to say hi, I'm
+[liln0e on Steam](https://steamcommunity.com/id/liln0e/) 🎮
+
 ## 🎮 The problem
 
 These images are built from my own library (about 540 games): the same
