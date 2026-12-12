@@ -133,7 +133,9 @@ steam-sort skill install
 | <img src="https://img.shields.io/badge/any%20other%20AI-9d4edd" alt=""> | paste the prompt file into its instructions | 🌐 |
 
 **Step-by-step instructions for every AI and system:
-[docs/install.md](docs/install.md).**
+[docs/install.md](docs/install.md).** The CLI is tested on Windows, macOS and
+Linux. The skill follows each tool's official docs, but I haven't tried it
+inside every AI yet: [here's exactly what has been tested](docs/install.md#what-has-been-tested).
 
 Then ask *"Sort my Steam library"* and give it your library list, your wishlist
 (optional) and your registry. It answers with one block of
