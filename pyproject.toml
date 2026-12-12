@@ -23,10 +23,11 @@ steam-sort = "steam_sort.cli:main"
 # The agent skill lives in skill/ (easy to browse and copy) and is also shipped
 # inside the package, so `steam-sort skill install` works without the repo.
 package-dir = { "" = "src", "steam_sort.skill_data" = "skill/steam-sort-names" }
-packages = ["steam_sort", "steam_sort.skill_data"]
+packages = ["steam_sort", "steam_sort.skill_data", "steam_sort.skill_data.references"]
 
 [tool.setuptools.package-data]
-"steam_sort.skill_data" = ["*.md", "references/*.md"]
+"steam_sort.skill_data" = ["*.md"]
+"steam_sort.skill_data.references" = ["*.md"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
