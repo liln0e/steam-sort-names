@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="#-why-i-made-this">Why I made this</a> ·
   <a href="#-the-problem">The problem</a> ·
   <a href="#-the-naming-scheme">Naming scheme</a> ·
   <a href="#-install-in-your-ai">Install in your AI</a> ·
@@ -29,6 +30,32 @@ It comes as an **agent skill** that works in Claude, ChatGPT, Codex, Gemini,
 Copilot, Cursor or any chat AI, plus a small **Python CLI** for the parts that
 should not be left to guesswork.
 
+## 💜 Why I made this
+
+I wanted my Steam library to show my games in the order I'd actually play
+them, and Steam kept getting it wrong.
+
+Assassin's Creed was where it started: I wanted the series in release order,
+with Ezio's three games together, and alphabetical order mixes them up.
+Final Fantasy was worse. *LIGHTNING RETURNS* is the only one whose name doesn't
+start with "Final Fantasy", so it ended up more than a hundred games away from
+XIII and XIII-2. *Resident Evil 0* came after the first game, and the first
+*Witcher* didn't even sit with the other two.
+
+So I wrote my own sorting rules, to my taste:
+
+* **Series go in release order**, almost always. Story order only decides
+  when release order can't.
+* **Everything else is plain alphabetical order**, just done properly
+  (numbers with two digits, so 0 goes before 1 and 10 after 9).
+* **Things that aren't regular games go to the end:** software and tools,
+  adult games, and the games I only own because their achievements draw
+  letters on my profile. Each one gets its own shelf, so they never get in the
+  way.
+
+The rules grow with my library. Every time a new game doesn't fit, I refine
+them and write the decision down in the registry, so the next one is easy.
+
 ## 🎮 The problem
 
 These images are built from my own library (about 540 games): the same
@@ -36,6 +63,10 @@ sagas before and after applying the rules.
 
 <p align="center">
   <img src="docs/img/before-after-resident-evil.png" alt="Resident Evil in Steam's default order versus with sort names" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/img/before-after-final-fantasy.png" alt="Final Fantasy: Lightning Returns lands 108 games away by default, together with sort names" width="100%">
 </p>
 
 <p align="center">
