@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="steam-sort-names: keep every saga in your Steam library together and in order">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1029"/>
+      <stop offset="0.55" stop-color="#3b1a5c"/>
+      <stop offset="1" stop-color="#7a2a6e"/>
+    </linearGradient>
+    <linearGradient id="txt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c77dff"/>
+      <stop offset="1" stop-color="#ff7ab6"/>
+    </linearGradient>
+    <style>
+      .t{font-family:'Segoe UI',-apple-system,Helvetica,Arial,sans-serif}
+      .m{font-family:Consolas,Menlo,'DejaVu Sans Mono',monospace;font-size:19px;font-weight:700}
+      .row{opacity:0;animation:in .5s ease-out forwards}
+      .r2{animation-delay:.25s}.r3{animation-delay:.5s}.r4{animation-delay:.75s}.r5{animation-delay:1s}.r6{animation-delay:1.25s}
+      @keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+      .s{animation:tw 3s ease-in-out infinite}.s2{animation-delay:1s}.s3{animation-delay:2s}
+      @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+      @media (prefers-reduced-motion: reduce){.row{animation:none;opacity:1}.s{animation:none}}
+    </style>
+  </defs>
+  <rect width="1200" height="320" rx="22" fill="url(#bg)"/>
+  <g fill="#ffd1ea">
+    <circle class="s" cx="640" cy="40" r="2.2"/><circle class="s s2" cx="1160" cy="30" r="2"/>
+    <circle class="s s3" cx="600" cy="280" r="2"/><circle class="s" cx="1170" cy="290" r="2.4"/>
+  </g>
+  <text class="t" x="64" y="132" font-size="60" font-weight="700" fill="url(#txt)">steam-sort-names</text>
+  <text class="t" x="66" y="182" font-size="25" fill="#efe6ff">Keep every saga in your Steam library</text>
+  <text class="t" x="66" y="214" font-size="25" fill="#efe6ff">together and in order.</text>
+  <text class="t" x="66" y="262" font-size="18" fill="#cdb8ef">rules · agent skill for any AI · tiny Python CLI</text>
+  <g transform="translate(700 46)">
+    <g transform="translate(0 0)"><g class="row r1"><rect width="440" height="34" rx="10" fill="#2a1640" opacity=".85"/><text class="m" x="16" y="23" fill="#f3eaff">Resident Evil <tspan fill="#ff7ab6">00</tspan></text></g></g>
+    <g transform="translate(0 40)"><g class="row r2"><rect width="440" height="34" rx="10" fill="#2a1640" opacity=".85"/><text class="m" x="16" y="23" fill="#f3eaff">Resident Evil <tspan fill="#ff7ab6">01-1</tspan></text></g></g>
+    <g transform="translate(0 80)"><g class="row r3"><rect width="440" height="34" rx="10" fill="#2a1640" opacity=".85"/><text class="m" x="16" y="23" fill="#f3eaff">Resident Evil <tspan fill="#ff7ab6">01-2</tspan></text></g></g>
+    <g transform="translate(0 120)"><g class="row r4"><rect width="440" height="34" rx="10" fill="#2a1640" opacity=".85"/><text class="m" x="16" y="23" fill="#f3eaff">Resident Evil <tspan fill="#ff7ab6">03.5</tspan></text></g></g>
+    <g transform="translate(0 160)"><g class="row r5"><rect width="440" height="34" rx="10" fill="#2a1640" opacity=".85"/><text class="m" x="16" y="23" fill="#f3eaff">Resident Evil<tspan fill="#ff7ab6">. Revelations 01</tspan></text></g></g>
+    <g transform="translate(0 200)"><g class="row r6"><rect width="440" height="34" rx="10" fill="#2a1640" opacity=".85"/><text class="m" x="16" y="23" fill="#f3eaff">Resident Evil<tspan fill="#ff7ab6">.. Resistance</tspan></text></g></g>
+  </g>
+</svg>

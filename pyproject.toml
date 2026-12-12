@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "steam-sort-names"
-version = "0.1.0"
+version = "0.2.0"
 description = "Rules and a CLI for custom Steam library sort names that keep every franchise together and in order"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Noelia Castro Rodríguez" }]
 requires-python = ">=3.10"
 dependencies = []
@@ -18,8 +19,14 @@ Homepage = "https://github.com/liln0e/steam-sort-names"
 [project.scripts]
 steam-sort = "steam_sort.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+# The agent skill lives in skill/ (easy to browse and copy) and is also shipped
+# inside the package, so `steam-sort skill install` works without the repo.
+package-dir = { "" = "src", "steam_sort.skill_data" = "skill/steam-sort-names" }
+packages = ["steam_sort", "steam_sort.skill_data"]
+
+[tool.setuptools.package-data]
+"steam_sort.skill_data" = ["*.md", "references/*.md"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

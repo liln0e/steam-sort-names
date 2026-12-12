@@ -1,6 +1,6 @@
 ---
 name: steam-sort-names
-description: Create, audit or map custom Steam library sort names so every franchise stays together and in release/numbering order. Use when the user wants to organize a Steam library or wishlist by saga, or check sort names against a fixed registry.
+description: Give Steam library games custom sort names so every franchise stays together and in order. Use to organize a Steam library or wishlist by saga, or to check sort names against a registry.
 ---
 
 # Steam sort names

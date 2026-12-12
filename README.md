@@ -1,79 +1,155 @@
-# steam-sort-names
+<p align="center">
+  <img src="docs/img/banner.svg" alt="steam-sort-names: keep every saga in your Steam library together and in order" width="100%">
+</p>
 
-Keep every franchise in your Steam library together and in order, using
-Steam's custom **sort names**.
+<p align="center">
+  <a href="https://github.com/liln0e/steam-sort-names/actions/workflows/tests.yml"><img src="https://github.com/liln0e/steam-sort-names/actions/workflows/tests.yml/badge.svg" alt="Tests on Windows, macOS and Linux"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-c77dff" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/dependencies-none-ff7ab6" alt="No dependencies">
+  <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Agent%20Skills-open%20standard-9d4edd" alt="Agent Skills open standard"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7a2a6e" alt="MIT license"></a>
+</p>
 
-Steam sorts alphabetically, so *Fallout: New Vegas* lands after *Fallout 4*,
-*The Witcher* and *Witcher*-named games drift apart, and remakes, demos and
-spin-offs end up anywhere. Steam lets you set a hidden sort name per game; this
-project is a set of rules (and a small CLI) to choose those names consistently:
+<p align="center">
+  <a href="#-the-problem">The problem</a> ·
+  <a href="#-the-naming-scheme">Naming scheme</a> ·
+  <a href="#-install-in-your-ai">Install in your AI</a> ·
+  <a href="#-the-cli">CLI</a> ·
+  <a href="docs/case-study.md">Case study</a>
+</p>
 
-```
-Resident Evil 00 -> Resident Evil 0
-Resident Evil 01-1 -> Resident Evil (1996)
-Resident Evil 01-2 -> Resident Evil
-Resident Evil 07 -> Resident Evil 7 Biohazard
-Resident Evil 08 -> Resident Evil Village
-Resident Evil. Revelations 01 -> Resident Evil Revelations
-Resident Evil.. Resistance -> RESIDENT EVIL RESISTANCE
-```
+Steam sorts your library alphabetically, which breaks most sagas: remakes jump
+ahead of the originals, *Fallout: New Vegas* lands after *Fallout 4*, and games
+that start with *The* end up hundreds of rows away from their series.
 
-It ships two things:
+Steam lets you give every game a hidden **sort name** (*Properties → Sort as*).
+**steam-sort-names** is a set of rules for choosing those names so that every
+saga stays together and in order, while touching as few games as possible.
+It comes as an **agent skill** that works in Claude, ChatGPT, Codex, Gemini,
+Copilot, Cursor or any chat AI, plus a small **Python CLI** for the parts that
+should not be left to guesswork.
 
-| | What | For |
-|---|---|---|
-| [`skill/steam-sort-names/`](skill/steam-sort-names/SKILL.md) | An agent skill (SKILL.md + full rules) | Claude or any LLM agent: the judgement calls (what is a pillar, an arc, a spin-off) |
-| [`src/steam_sort/`](src/steam_sort/) | `steam-sort` CLI, Python 3.10+, no dependencies | The deterministic parts: Steam order, prefix normalization, code syntax, validation |
+## 🎮 The problem
 
-## The naming scheme in one minute
+These images are built from my own library (about 540 games): the same
+sagas before and after applying the rules.
 
-Steam orders `space < - < . < digits < letters`, case-insensitively. Codes are
-built so that this order is the intended one:
+<p align="center">
+  <img src="docs/img/before-after-resident-evil.png" alt="Resident Evil in Steam's default order versus with sort names" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/img/before-after-life-is-strange.png" alt="Life is Strange split in two places by default, together with sort names" width="100%">
+</p>
+
+In total the rules renamed **191 games** across more than 30 sagas. The rest
+kept their official names because Steam already sorted them correctly.
+
+## 🧩 The naming scheme
+
+<p align="center">
+  <img src="docs/img/code-anatomy.png" alt="Anatomy of a sort name: prefix, pillar, in-between and version codes, and dots for sub-series and spin-offs" width="100%">
+</p>
+
+Steam compares names character by character, ignoring case, with
+`space < - < . < digits < letters`. Every code is built so that this order is
+exactly the one you want:
 
 | Code | Meaning | Example |
 |---|---|---|
-| `NN` | pillar (main entry), two digits | `BioShock 03` |
-| `NN-1`, `NN-2` | versions / arc of a pillar (remaster, GOTY, direct sequels in one era) | `BioShock 01-2` |
-| `NN-0` (`-0a`, `-0b`) | demo, beta, prologue of that pillar | `Survived By 01-0` |
+| `NN` | pillar: a main entry, always two digits | `BioShock 03` |
+| `NN-1`, `NN-2` | versions or an arc of one pillar (remaster, GOTY, direct sequels) | `BioShock 01-2` |
+| `NN-0` (`-0a`, `-0b`) | demo, beta or prologue of that pillar | `Survived By 01-0` |
 | `NN.5` (`.3`, `.7`) | in-between game, not the main continuation | `Batman Arkham 02.5` |
-| `NN-MM`, `NN-1+2` | one store entry holding several games | `Crash Bandicoot 01-03` |
+| `NN-MM`, `NN-1+2` | one store entry that holds several games | `Crash Bandicoot 01-03` |
 | `Prefix. Series NN` | sub-series (one dot) | `Resident Evil. Revelations 01` |
 | `Prefix.. Title` | spin-offs (one more dot per lower group) | `Resident Evil.. Resistance` |
-| `Zx` / `Zy` / `Zz` | themed categories at the end (achievement art, software, adult) | `Zy Software. Wallpaper Engine` |
+| `Zx` / `Zy` / `Zz` | themed shelves at the end (achievement art, software, adult) | `Zy Software. Wallpaper Engine` |
 
-A saga is only renamed when Steam's own order of the official titles is wrong or
-unreliable (decided by a symbol such as `:`). Otherwise the games keep their names.
-A **registry** of approved names always wins, so names never change under you.
+Three ideas keep it stable:
 
-Full rules: [references/algorithm.md](skill/steam-sort-names/references/algorithm.md).
+* **Rename only when needed.** A saga is renamed only if Steam's order of the
+  official titles is wrong or depends on a symbol such as `:`. Otherwise every
+  game keeps its name.
+* **New games never push old ones.** A newcomer takes the next free slot.
+* **A registry wins.** Approved names go into a registry file that always
+  overrides the rules, so names never change under you.
 
-## CLI
+The complete rules, with priorities, the step-by-step algorithm and the test
+for in-between games, are in
+[`references/algorithm.md`](skill/steam-sort-names/references/algorithm.md).
+
+## 🤖 Install in your AI
+
+The skill follows the open [Agent Skills](https://agentskills.io) format, so
+the same files work everywhere. With the CLI installed, one command sets it up
+for Claude Code, Codex, Gemini CLI, Copilot and Cursor:
 
 ```bash
-pip install git+https://github.com/liln0e/steam-sort-names
-steam-sort --help
+steam-sort skill install
 ```
 
-```console
-$ steam-sort compare "Fallout 4" "Fallout: New Vegas"
-'Fallout 4'  <  'Fallout: New Vegas'
-UNRELIABLE (decided by ':')
+| AI | Quick setup | Windows · macOS · Linux |
+|---|---|---|
+| <img src="https://img.shields.io/badge/Claude%20Code-d97757" alt=""> | `steam-sort skill install --for claude` | ✅ ✅ ✅ |
+| <img src="https://img.shields.io/badge/Claude.ai-d97757" alt=""> | upload [`steam-sort-names.zip`](https://github.com/liln0e/steam-sort-names/releases/latest) in *Customize → Skills* | 🌐 any browser |
+| <img src="https://img.shields.io/badge/ChatGPT-10a37f" alt=""> | upload the ZIP in *Skills*, or the prompt file in a Custom GPT | 🌐 any browser |
+| <img src="https://img.shields.io/badge/OpenAI%20Codex-10a37f" alt=""> | `steam-sort skill install --for codex` | ✅ ✅ ✅ |
+| <img src="https://img.shields.io/badge/Gemini%20CLI-4285f4" alt=""> | `steam-sort skill install --for gemini` | ✅ ✅ ✅ |
+| <img src="https://img.shields.io/badge/Gemini%20app-4285f4" alt=""> | a Gem with [`steam-sort-names-prompt.md`](https://github.com/liln0e/steam-sort-names/releases/latest) | 🌐 any browser |
+| <img src="https://img.shields.io/badge/GitHub%20Copilot-6e40c9" alt=""> | `steam-sort skill install --for copilot` | ✅ ✅ ✅ |
+| <img src="https://img.shields.io/badge/Cursor-555555" alt=""> | `steam-sort skill install --for cursor` | ✅ ✅ ✅ |
+| <img src="https://img.shields.io/badge/any%20other%20AI-9d4edd" alt=""> | paste the prompt file into its instructions | 🌐 |
 
+**Step-by-step instructions for every AI and system:
+[docs/install.md](docs/install.md).**
+
+Then ask *"Sort my Steam library"* and give it your library list, your wishlist
+(optional) and your registry. It answers with one block of
+`sort name -> real name` lines plus the games it left alone, the skipped ones
+and any doubts.
+
+## ⌨️ The CLI
+
+Install it once (it works the same on Windows, macOS and Linux; see the
+[install guide](docs/install.md#step-1--install-the-cli-windows-macos-linux)
+for uv and Python):
+
+```bash
+uv tool install https://github.com/liln0e/steam-sort-names/archive/refs/heads/main.zip
+```
+
+<p align="center">
+  <img src="docs/img/terminal.png" alt="steam-sort installing the skill, comparing two titles and planning the Fallout saga" width="100%">
+</p>
+
+The AI makes the judgement calls (what is a pillar, an arc, a spin-off). The
+CLI handles everything that can be checked exactly, so agents that can run
+commands use it to verify their answer:
+
+| Command | What it does |
+|---|---|
+| `skill install / uninstall / where` | put the skill where your AI looks for it |
+| `skill zip` · `skill prompt` | ZIP for Claude.ai or ChatGPT · one Markdown file for any chat AI |
+| `sort [file] [--official] [--mappings]` | sort names the way Steam does (`--official` skips a leading *The* / *A*) |
+| `compare A B` | which one goes first, and whether that order is reliable |
+| `prefix TITLE [--lang es]` | franchise title to prefix (`Half-Life` → `Half Life`, `&` → and / y / et) |
+| `make PREFIX [CODE] [--level N --group T]` | build a sort name and validate its code |
+| `parse NAME…` | explain the parts of a sort name |
+| `plan [file] [--library L]` | can this saga keep its official names? (exit code 0 = yes) |
+| `check FILE [--library L]` | duplicates, prefix spelling, code clashes, sagas split by other games |
+| `diff REGISTRY PROPOSAL` | where a proposal disagrees with the registry |
+
+<details>
+<summary>More examples</summary>
+
+```console
 $ steam-sort prefix "F.E.A.R."
 FEAR
 $ steam-sort make "Half-Life" 01-2
 Half Life 01-2
 $ steam-sort make "Resident Evil" --level 2 --group Resistance
 Resident Evil.. Resistance
-
-$ steam-sort plan examples/fallout.txt        # step 3: keep official names?
-Steam order:
-  Fallout
-  Fallout 4
-  Fallout: New Vegas
-UNRELIABLE  'Fallout 4' vs 'Fallout: New Vegas': decided by ':'
-Steam order differs from the intended order.
-Verdict: rename the whole saga
 
 $ steam-sort check examples/proposal.txt --library examples/library.txt
 7 mappings read
@@ -86,44 +162,31 @@ ERROR   'Half-Life 2': proposal 'Half-Life 02' but registry fixes 'Half Life 02-
 1 error(s), 0 warning(s)
 ```
 
-| Command | Does |
-|---|---|
-| `sort [file] [--official] [--mappings]` | sort names the way Steam does (`--official` skips leading *The*/*A*) |
-| `compare A B` | which goes first, and whether that order is reliable |
-| `prefix TITLE [--lang es]` | franchise title → prefix (`&` → and / y / et …) |
-| `make PREFIX [CODE] [--level N --group T]` | build a sort name, validating the code |
-| `parse NAME…` | explain the parts of a sort name |
-| `plan [file] [--library L]` | can this saga keep its official names? (exit 0 = yes) |
-| `check FILE [--library L]` | duplicates, prefix spelling, code clashes, sagas split in Steam's order |
-| `diff REGISTRY PROPOSAL` | where a proposal disagrees with the fixed registry |
+Mapping files are `sort name -> real name` lines. In Markdown files only the
+lines inside code blocks are read, so a registry can explain each decision in
+prose (see [examples/registry.md](examples/registry.md)).
+</details>
 
-Mapping files are `sort name -> real name` lines. In Markdown files only lines
-inside code blocks are read, so the registry can explain each decision in prose
-(see [examples/registry.md](examples/registry.md)).
+## 📖 How it was built
 
-## Using the skill
+The rules were developed against my real library through **eight full test
+runs**, each in a clean session, until one came back with no doubts and no
+rule proposals. Run 8 produced the same 191 renames as run 7. The whole
+process, with what each run uncovered, is in the
+[case study](docs/case-study.md).
 
-* **Claude Code**: copy `skill/steam-sort-names/` into `~/.claude/skills/` (or a
-  project's `.claude/skills/`).
-* **Claude.ai**: upload the folder as a skill, or paste `SKILL.md` and
-  `references/algorithm.md` into a Project's instructions.
-* Give it your library list, optional wishlist and your registry. It answers with
-  one code block of `sort name -> real name` lines plus unchanged / skipped counts
-  and doubts.
-
-To apply names in Steam, right-click a game → *Properties* → *Sort as*.
-
-## How it was built
-
-See [docs/case-study.md](docs/case-study.md): the rules were developed against a
-real ~540-game library through eight full test runs until a run came back with
-no doubts and no rule proposals.
-
-## Development
+## 🛠️ Development
 
 ```bash
-pip install -e . pytest
+git clone https://github.com/liln0e/steam-sort-names
+cd steam-sort-names
+python -m pip install -e . pytest
 pytest
 ```
 
-MIT licensed.
+The tests run on Windows, macOS and Linux with Python 3.10 and 3.13 on every
+push.
+
+## License
+
+[MIT](LICENSE) © Noelia Castro Rodríguez
