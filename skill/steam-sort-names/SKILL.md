@@ -54,6 +54,12 @@ parts: Steam ordering, reliability, prefix normalization, code syntax, saga
 contiguity, and registry differences. Judgement calls (what is a pillar, an arc,
 a spin-off) stay with you and the rules.
 
+To put the approved names into Steam all at once, or order the wishlist the
+same way, the user can run `steam-sort steam apply` and `steam-sort wishlist
+order` (guide: https://github.com/liln0e/steam-sort-names/blob/main/docs/apply-in-steam.md).
+Writing to Steam's files is the user's decision: show the dry run, and never
+add `--write` or `--clean` unless they ask for it. Steam must be fully closed.
+
 ## Pitfalls seen in practice
 
 * Steam skips a leading *The* / *A* on official titles (`The Forest` sorts under

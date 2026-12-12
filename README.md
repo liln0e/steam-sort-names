@@ -16,6 +16,7 @@
   <a href="#-the-naming-scheme">Naming scheme</a> ·
   <a href="#-install-in-your-ai">Install in your AI</a> ·
   <a href="#-the-cli">CLI</a> ·
+  <a href="#-into-steam-in-one-go">Into Steam</a> ·
   <a href="docs/case-study.md">Case study</a>
 </p>
 
@@ -172,6 +173,8 @@ commands use it to verify their answer:
 | `plan [file] [--library L]` | can this saga keep its official names? (exit code 0 = yes) |
 | `check FILE [--library L]` | duplicates, prefix spelling, code clashes, sagas split by other games |
 | `diff REGISTRY PROPOSAL` | where a proposal disagrees with the registry |
+| `steam where / export / apply / clear / verify` | read and write the sort names in Steam's own files ([guide](docs/apply-in-steam.md)) |
+| `wishlist order / check` | the position for each wishlist game, and check the real wishlist |
 
 <details>
 <summary>More examples</summary>
@@ -199,6 +202,28 @@ Mapping files are `sort name -> real name` lines. In Markdown files only the
 lines inside code blocks are read, so a registry can explain each decision in
 prose (see [examples/registry.md](examples/registry.md)).
 </details>
+
+## 🚀 Into Steam in one go
+
+Pasting 190 names one by one in *Properties → Sort as* is slow, so the CLI
+can write them all at once, straight into Steam's own file, and Steam uploads
+them to the cloud the next time it starts. It's the same method I used on my
+library:
+
+```bash
+steam-sort steam export -o sort-names-before.txt         # your old names, just in case
+steam-sort steam apply names.md --library library.md --clean           # dry run: shows every change
+steam-sort steam apply names.md --library library.md --clean --write   # Steam closed; makes a backup first
+steam-sort steam verify names.md --library library.md --clean          # after starting Steam
+```
+
+`--clean` removes every old sort name first, so the library starts from zero
+with only yours. The wishlist has no sort names, but `steam-sort wishlist order`
+gives the position to type in each game's box so it follows the same order,
+and `wishlist check` confirms it.
+
+**Step by step, with how Steam stores the names and how to undo it:
+[docs/apply-in-steam.md](docs/apply-in-steam.md).**
 
 ## 📖 How it was built
 

@@ -251,7 +251,9 @@ Ask your AI something like *"Sort my Steam library"* and give it:
 
 It answers with a block of `sort name -> real name` lines, plus the games that
 keep their name, the skipped ones and any doubts. In Steam, right-click a game
-→ **Properties** → **Sort as** and paste the sort name.
+→ **Properties** → **Sort as** and paste the sort name. For many games at once,
+and to order the wishlist the same way, see
+[Putting the names into Steam](apply-in-steam.md).
 
 ## What has been tested
 
@@ -266,6 +268,7 @@ review: December 2026.
 | `steam-sort skill install` / `uninstall` / `where` | Automated tests on all three systems, plus by hand on Windows |
 | `steam-sort skill zip` | Checked that the ZIP has the `steam-sort-names/` folder at the top, as Claude.ai expects |
 | Installing the CLI with uv from GitHub | By hand on Windows (install and `--reinstall` update) |
+| `steam-sort steam` and `wishlist` | Automated tests with a fake Steam folder; read-only on my real library (Windows). Details in [its guide](apply-in-steam.md#what-has-been-tested) |
 | The rules themselves | Used for real on my own library (about 540 games) as the instructions of a Claude Project, through eight full test runs |
 
 **Not tested yet**
