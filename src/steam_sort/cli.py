@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from . import __version__, codes, registry, validate
+from . import __version__, codes, registry, skill, validate
 from .order import compare, display_key, sort_key
 from .prefix import normalize_prefix
 
@@ -92,6 +92,37 @@ def cmd_plan(a) -> int:
     return 0 if p.keep_official else 3
 
 
+def cmd_skill(a) -> int:
+    try:
+        if a.action == "install":
+            for d in skill.install(a.target, a.project, a.force):
+                print(f"installed  {d}")
+            print("Restart your AI tool (or open a new session) so it picks up the skill.")
+        elif a.action == "uninstall":
+            gone = skill.uninstall(a.target, a.project)
+            for d in gone:
+                print(f"removed    {d}")
+            if not gone:
+                print("nothing to remove")
+        elif a.action == "where":
+            for d in skill.destinations(a.target, a.project):
+                print(d)
+        elif a.action == "zip":
+            out = skill.make_zip(a.output or f"{skill.SKILL_NAME}.zip")
+            print(f"wrote {out}  (upload it in Claude.ai or ChatGPT: see docs/install.md)")
+        elif a.action == "prompt":
+            text = skill.prompt_text()
+            if a.output:
+                open(a.output, "w", encoding="utf-8", newline="\n").write(text)
+                print(f"wrote {a.output}")
+            else:
+                sys.stdout.write(text)
+    except (FileExistsError, ValueError, RuntimeError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="steam-sort", description=__doc__)
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -139,6 +170,18 @@ def main(argv=None) -> int:
     s.add_argument("--library", help="optional list of every title in the library")
     s.add_argument("--keep-articles", action="store_true", help="do not skip leading The/A")
     s.set_defaults(func=cmd_plan)
+
+    s = sub.add_parser("skill", help="install the agent skill in Claude, Codex, Gemini, Copilot, Cursor ... or export it",
+                       description="install: copy the skill where an AI tool looks for it.  "
+                                   "zip: package for Claude.ai / ChatGPT uploads.  "
+                                   "prompt: one Markdown file for GPTs, Gems and Projects.")
+    s.add_argument("action", choices=["install", "uninstall", "where", "zip", "prompt"])
+    s.add_argument("--for", dest="target", default="all", choices=skill.TARGETS,
+                   help="AI tool (default: all = Claude, Codex/Cursor, Gemini and Copilot folders)")
+    s.add_argument("--project", metavar="DIR", help="install into this project instead of your user folder")
+    s.add_argument("--force", action="store_true", help="replace an existing copy (to update)")
+    s.add_argument("-o", "--output", help="file to write (zip / prompt)")
+    s.set_defaults(func=cmd_skill)
 
     a = ap.parse_args(argv)
     return a.func(a)
