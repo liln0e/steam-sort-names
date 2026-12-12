@@ -10,18 +10,22 @@ from .order import compare, display_key, sort_key
 from .prefix import normalize_prefix
 
 
+def _read_text(path: str | None) -> str:
+    return sys.stdin.read() if path in (None, "-") else open(path, encoding="utf-8").read()
+
+
 def _read_lines(path: str | None) -> list[str]:
-    text = sys.stdin.read() if path in (None, "-") else open(path, encoding="utf-8").read()
-    return [l.strip() for l in text.splitlines() if l.strip()]
+    """Names, one per line; '#' comments, bullets and store links are ignored."""
+    return registry.names_from_text(_read_text(path))
 
 
 def cmd_sort(a) -> int:
-    lines = _read_lines(a.file)
     if a.mappings:
-        maps = registry.parse_text("\n".join(lines))
+        maps = registry.parse_text(_read_text(a.file))
         for m in sorted(maps, key=lambda m: sort_key(m.sort_name)):
             print(f"{m.sort_name} -> {m.real_name}")
         return 0
+    lines = _read_lines(a.file)
     key = (lambda n: display_key(n, True)) if a.official else sort_key
     for n in sorted(lines, key=key):
         print(n)

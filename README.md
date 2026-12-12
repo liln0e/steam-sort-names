@@ -140,7 +140,7 @@ Then ask *"Sort my Steam library"* and give it your library list, your wishlist
 `sort name -> real name` lines plus the games it left alone, the skipped ones
 and any doubts.
 
-## ⌨️ The CLI
+## 💻 The CLI
 
 Install it once (it works the same on Windows, macOS and Linux; see the
 [install guide](docs/install.md#step-1--install-the-cli-windows-macos-linux)
@@ -206,7 +206,7 @@ rule proposals. Run 8 produced the same 191 renames as run 7. The whole
 process, with what each run uncovered, is in the
 [case study](docs/case-study.md).
 
-## 🛠️ Development
+## 🔧 Development
 
 ```bash
 git clone https://github.com/liln0e/steam-sort-names

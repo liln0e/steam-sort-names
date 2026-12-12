@@ -47,7 +47,8 @@ ask for confirmation.
 
 ## The CLI
 
-`pip install git+https://github.com/liln0e/steam-sort-names` gives the
+`uv tool install https://github.com/liln0e/steam-sort-names/archive/refs/heads/main.zip`
+(or the same URL with `pipx install` / `pip install`) gives the
 `steam-sort` command (Python 3.10+, no dependencies). It covers the deterministic
 parts: Steam ordering, reliability, prefix normalization, code syntax, saga
 contiguity, and registry differences. Judgement calls (what is a pillar, an arc,
