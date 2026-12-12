@@ -55,8 +55,9 @@ uv tool install https://github.com/liln0e/steam-sort-names/archive/refs/heads/ma
 steam-sort --version
 ```
 
-To update later, run the same `uv tool install` line with `--force` (or with
-`--reinstall` on newer uv versions). To remove it: `uv tool uninstall steam-sort-names`.
+To update later, run the same line with `--reinstall` added
+(`uv tool install --reinstall https://...`). To remove it:
+`uv tool uninstall steam-sort-names`.
 
 <details>
 <summary>Prefer pip or pipx?</summary>

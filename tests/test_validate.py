@@ -57,3 +57,16 @@ def test_diff():
     prop = registry.parse_text("X 04 -> X Infinite\nX 03 -> X Other")
     out = [str(i) for i in validate.diff(reg, prop)]
     assert len(out) == 2
+
+
+def test_name_lists_skip_comments_bullets_and_links():
+    text = "# my library\n\n- Fallout 4: https://store.steampowered.com/app/377160\n* The Forest\nPortal 2\n"
+    assert registry.names_from_text(text) == ["Fallout 4", "The Forest", "Portal 2"]
+
+
+def test_sort_command_ignores_comments(tmp_path, capsys):
+    from steam_sort.cli import main
+    f = tmp_path / "lib.txt"
+    f.write_text("# comment\nFallout 4\nThe Forest\nFallout\n", encoding="utf-8")
+    assert main(["sort", "--official", str(f)]) == 0
+    assert capsys.readouterr().out.split("\n")[:3] == ["Fallout", "Fallout 4", "The Forest"]

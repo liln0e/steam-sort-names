@@ -51,8 +51,14 @@ def load(path: str | Path) -> list[Mapping]:
 
 def load_names(path: str | Path) -> list[str]:
     """Plain list of titles, one per line (Markdown bullets and links allowed)."""
+    return names_from_text(Path(path).read_text(encoding="utf-8"))
+
+
+def names_from_text(text: str) -> list[str]:
+    """Titles from text: skips blank lines, ``#`` comments/headings and fences,
+    removes ``-``/``*`` bullets and a trailing ``: https://...`` store link."""
     names = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith("#") or line.startswith("```"):
             continue
