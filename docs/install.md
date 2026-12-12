@@ -253,6 +253,39 @@ It answers with a block of `sort name -> real name` lines, plus the games that
 keep their name, the skipped ones and any doubts. In Steam, right-click a game
 → **Properties** → **Sort as** and paste the sort name.
 
+## What has been tested
+
+I'd rather say what I've checked than promise it works everywhere. Last
+review: December 2026.
+
+**Tested**
+
+| What | How |
+|---|---|
+| The CLI on Windows, macOS and Linux | Automated tests on every push, with Python 3.10 and 3.13 |
+| `steam-sort skill install` / `uninstall` / `where` | Automated tests on all three systems, plus by hand on Windows |
+| `steam-sort skill zip` | Checked that the ZIP has the `steam-sort-names/` folder at the top, as Claude.ai expects |
+| Installing the CLI with uv from GitHub | By hand on Windows (install and `--reinstall` update) |
+| The rules themselves | Used for real on my own library (about 540 games) as the instructions of a Claude Project, through eight full test runs |
+
+**Not tested yet**
+
+The packaged skill has not been tried inside each AI. The folders and steps in
+this guide come from each tool's official documentation:
+
+| AI | Source |
+|---|---|
+| Claude Code, Claude.ai | [Claude Help Center](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
+| ChatGPT, Codex | [OpenAI: Build skills](https://learn.chatgpt.com/docs/build-skills), [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
+| Gemini CLI | [Gemini CLI: Agent Skills](https://geminicli.com/docs/cli/skills/). `gemini skills install` has not been run. |
+| GitHub Copilot | [VS Code: Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) |
+| Cursor | [Cursor: Agent Skills](https://cursor.com/docs/skills) |
+| Gems, Custom GPTs and other chat AIs | Not tested with the prompt file |
+
+These tools change often. If you try the skill in one of them, whether it works
+or not, please [open an issue](https://github.com/liln0e/steam-sort-names/issues)
+and tell me, and I'll update this table.
+
 ## Troubleshooting
 
 * **The AI does not use the skill.** Start a new session, or name it
