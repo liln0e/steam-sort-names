@@ -29,5 +29,13 @@ packages = ["steam_sort", "steam_sort.skill_data", "steam_sort.skill_data.refere
 "steam_sort.skill_data" = ["*.md"]
 "steam_sort.skill_data.references" = ["*.md"]
 
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+# pyflakes, the error-prone pycodestyle checks, bugbear and simplify.
+# Long lines are fine here: help texts and messages read better unwrapped.
+select = ["E4", "E7", "E9", "F", "W", "B", "SIM"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]

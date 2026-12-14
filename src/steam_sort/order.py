@@ -80,7 +80,7 @@ def compare(a: str, b: str) -> Comparison:
     other.
     """
     x, y = clean(a).casefold(), clean(b).casefold()
-    for i, (cx, cy) in enumerate(zip(x, y)):
+    for i, (cx, cy) in enumerate(zip(x, y, strict=False)):
         if cx == cy:
             continue
         order = -1 if _rank(cx) < _rank(cy) else 1
