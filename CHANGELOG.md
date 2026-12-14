@@ -6,14 +6,19 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-14
+
 ### Added
 
+- On Windows the Steam folder is read from the registry (`HKCU\Software\Valve\Steam`), so Steam on another drive is found without `--steam-dir`.
+- An animated demo of the CLI in the README, in place of the static screenshot.
 - `ruff check` runs in CI next to the tests.
 - This changelog.
 
 ### Changed
 
 - The README links my Steam profile in «Why I made this».
+- `steam apply --write` and `steam clear --write` replace Steam's files atomically (temporary file, then one rename), so a crash or a full disk never leaves them half written.
 - Small code clean-ups found by ruff (files written with `with`, explicit `zip(strict=False)`, clearer names). No change in behaviour.
 - The wishlist guide and the skill list the pitfalls seen when typing positions by hand: save by leaving the box, search matches parts of names, games at position 0, and never touching *Add to Cart*.
 
@@ -72,7 +77,8 @@ First version (not published as a GitHub release).
 - The `steam-sort` CLI: `sort`, `compare`, `prefix`, `make`, `parse`, `check`, `diff` and `plan`, Python 3.10+ with no dependencies.
 - A case study and example files.
 
-[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/liln0e/steam-sort-names/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/liln0e/steam-sort-names/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/liln0e/steam-sort-names/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/liln0e/steam-sort-names/releases/tag/v0.2.0
