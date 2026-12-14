@@ -178,6 +178,21 @@ this list from the top. For each game, search it on the page and type its
 number in its position box. Because every game you place pushes down the ones
 not placed yet, going from 1 to the end leaves the exact order.
 
+Things that went wrong in practice:
+
+* **Typing the number is not enough.** Press Enter and then click somewhere
+  empty on the page; the position is only saved when the box loses focus.
+* **The search box matches any part of a name.** Searching *Vengeance* also
+  finds *Metal Gear Rising: Revengeance*, and you may move the wrong game.
+  Search for words only that game has, and check the title before typing.
+* **Games with position 0 are not ranked yet** (often ones you just added).
+  Steam shows them after every ranked game, and typing the last position on
+  one of them does nothing. Put it at any position, then move the game that
+  should be there onto that same position.
+* **Only touch the position boxes** (and *Remove* for games you want gone).
+  The page also has *Add to Cart*; an AI doing this for you should never
+  press it.
+
 To check it, run:
 
 ```text
@@ -192,7 +207,7 @@ If something is off, it tells you which games to move and where.
 
 When you remove games, Steam leaves gaps in the numbering. The order is
 still right, but `check` mentions it. Moving any game and putting it back
-renumbers them.
+renumbers them. Games still at position 0 are listed apart, as shown last.
 
 ## If something goes wrong
 
