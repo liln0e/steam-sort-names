@@ -1,0 +1,73 @@
+# Changelog
+
+All notable changes to this project. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- `ruff check` runs in CI next to the tests.
+- This changelog.
+
+### Changed
+
+- The README links my Steam profile in «Why I made this».
+- Small code clean-ups found by ruff (files written with `with`, explicit `zip(strict=False)`, clearer names). No change in behaviour.
+
+## [0.3.0] - 2026-12-12
+
+### Added
+
+- `steam-sort steam apply`: writes every sort name straight into Steam's own file (with Steam closed); Steam uploads them to the cloud when it starts. Dry run by default, backup before writing.
+- `--clean` and `steam-sort steam clear`: remove all previous sort names, to start the library from zero.
+- `steam-sort steam where / export / verify`: show the file, save the current names, check Steam has exactly your list.
+- `steam-sort wishlist order / check`: the position to type for each wishlist game so it follows the same order, and a check against the real wishlist.
+- Step-by-step guide: [docs/apply-in-steam.md](docs/apply-in-steam.md), including what is tested and what is not.
+
+## [0.2.1] - 2026-12-12
+
+### Added
+
+- «Why I made this» in the README, and the Final Fantasy before/after image.
+
+### Fixed
+
+- The README link to the CLI section works again.
+- `sort` and `plan` ignore `#` comments, bullets and store links in name lists, like `--library` already did.
+- Install instructions no longer need git; updating with uv uses `--reinstall`.
+
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- `steam-sort skill install` puts the skill where Claude Code, Codex, Gemini CLI, GitHub Copilot and Cursor look for it, on Windows, macOS and Linux. Also `uninstall`, `where`, `zip` and `prompt`.
+- Install guide for every AI and system: [docs/install.md](docs/install.md).
+- Before/after images and a terminal screenshot in the README.
+- Tests run on Windows, macOS and Linux.
+
+### Changed
+
+- The skill description fits Claude.ai's 200-character limit.
+- The skill's `references` folder is packaged without setuptools warnings.
+
+### Fixed
+
+- Titles that end in a year (`USA 2020`, `Metro 2033`) are no longer reported as broken codes.
+
+## 0.1.0 - 2026-12-12
+
+First version (not published as a GitHub release).
+
+### Added
+
+- The naming rules: pillars, versions, in-between games, sub-series, spin-offs and themed categories at the end.
+- The `steam-sort-names` agent skill with the full algorithm.
+- The `steam-sort` CLI: `sort`, `compare`, `prefix`, `make`, `parse`, `check`, `diff` and `plan`, Python 3.10+ with no dependencies.
+- A case study and example files.
+
+[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/liln0e/steam-sort-names/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/liln0e/steam-sort-names/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/liln0e/steam-sort-names/releases/tag/v0.2.0
