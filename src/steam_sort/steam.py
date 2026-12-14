@@ -27,6 +27,7 @@ import platform
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -44,13 +45,43 @@ _APP_TAG = re.compile(r"^(?:(.*?)\s*\()?app\s+(\d+)\)?$", re.IGNORECASE)
 
 # --------------------------------------------------------------------------- where
 
+def registry_steam_paths() -> list[Path]:
+    """Steam folders recorded in the Windows registry (empty elsewhere).
+
+    Steam writes its folder to ``HKCU\\Software\\Valve\\Steam`` (``SteamPath``)
+    and the installer to ``HKLM\\SOFTWARE\\WOW6432Node\\Valve\\Steam``
+    (``InstallPath``), which also covers Steam installed outside Program Files.
+    """
+    try:
+        import winreg
+    except ImportError:
+        return []
+    keys = [(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"),
+            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Valve\Steam", "InstallPath")]
+    out = []
+    for hive, sub, name in keys:
+        try:
+            with winreg.OpenKey(hive, sub) as k:
+                value, _ = winreg.QueryValueEx(k, name)
+        except OSError:
+            continue
+        if isinstance(value, str) and value.strip():
+            out.append(Path(value.strip()))
+    return out
+
+
 def steam_roots() -> list[Path]:
-    """Usual Steam install folders for this system (existing or not)."""
+    """Usual Steam install folders for this system (existing or not).
+
+    On Windows the folders in the registry come first.
+    """
     home = Path.home()
     system = platform.system()
     if system == "Windows":
-        roots = [Path(os.environ.get(v, "")) / "Steam" for v in ("ProgramFiles(x86)", "ProgramFiles")
-                 if os.environ.get(v)]
+        roots = registry_steam_paths()
+        roots += [Path(os.environ.get(v, "")) / "Steam" for v in ("ProgramFiles(x86)", "ProgramFiles")
+                  if os.environ.get(v)]
         roots.append(Path("C:/Program Files (x86)/Steam"))
     elif system == "Darwin":
         roots = [home / "Library/Application Support/Steam"]
@@ -231,12 +262,29 @@ def backup(cloudstorage: Path, dest: str | Path | None = None) -> Path:
     return target
 
 
+def _write_atomic(path: Path, text: str) -> None:
+    """Replace ``path`` in one step: a crash leaves either the old file or the new one."""
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
 def write(cloudstorage: Path, store: Store, plan: Plan) -> None:
-    """Write the new names and queue the changed app ids for upload."""
-    (cloudstorage / NAMESPACE).write_text(_dump(store.entries), encoding="utf-8", newline="")
+    """Write the new names and queue the changed app ids for upload.
+
+    Each file is replaced atomically, so it is never left half written.
+    """
+    _write_atomic(cloudstorage / NAMESPACE, _dump(store.entries))
     queued = pending(cloudstorage)
     queued += [k for k in plan.keys if k not in queued]
-    (cloudstorage / PENDING).write_text(_dump(queued), encoding="utf-8", newline="")
+    _write_atomic(cloudstorage / PENDING, _dump(queued))
 
 
 # --------------------------------------------------------------------------- input
