@@ -82,7 +82,7 @@ def check(mappings: list[Mapping], library: list[str] | None = None) -> list[Iss
             p = parsed[m]
             if p.level == 0 and p.code:
                 slots[p.code.slot].append(p.code)
-        for slot, cs in slots.items():
+        for cs in slots.values():
             bare = [c for c in cs if c.sub is None and c.range_end is None]
             if bare and len(cs) > 1:
                 issues.append(Issue("error", f"{prefix}: {bare[0]} has no suffix but shares its pillar with " + ", ".join(str(c) for c in cs if c is not bare[0]) + "; number them -1, -2 ..."))
@@ -132,10 +132,12 @@ def plan(intended: list[str], library: list[str] | None = None, ignore_articles:
     ``intended`` is the saga in the order it should appear (main line in
     order, versions by release, demos before their game, tools after).
     """
-    key = (lambda n: display_key(n, ignore_articles))
+    def key(n):
+        return display_key(n, ignore_articles)
+
     steam = sorted(intended, key=key)
     unreliable = []
-    for a, b in zip(steam, steam[1:]):
+    for a, b in zip(steam, steam[1:], strict=False):
         c = compare(_strip(a, ignore_articles), _strip(b, ignore_articles))
         if not c.reliable:
             unreliable.append((a, b, c.reason))

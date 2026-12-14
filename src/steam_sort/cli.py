@@ -118,7 +118,8 @@ def cmd_skill(a) -> int:
         elif a.action == "prompt":
             text = skill.prompt_text()
             if a.output:
-                open(a.output, "w", encoding="utf-8", newline="\n").write(text)
+                with open(a.output, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(text)
                 print(f"wrote {a.output}")
             else:
                 sys.stdout.write(text)
@@ -161,9 +162,10 @@ def cmd_steam(a) -> int:
         return 0
     if a.action == "export":
         lines = [f"{sa} -> app {k}" for k, sa in sorted(names.items(), key=lambda kv: sort_key(kv[1]))]
-        text = "# Sort names currently in Steam (sort name -> app id)\n" + "".join(l + "\n" for l in lines)
+        text = "# Sort names currently in Steam (sort name -> app id)\n" + "".join(line + "\n" for line in lines)
         if a.output:
-            open(a.output, "w", encoding="utf-8", newline="\n").write(text)
+            with open(a.output, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
             print(f"wrote {len(lines)} sort names to {a.output}")
         else:
             sys.stdout.write(text)
@@ -276,7 +278,8 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_sort)
 
     s = sub.add_parser("compare", help="compare two names and say if Steam's order is reliable")
-    s.add_argument("a"); s.add_argument("b")
+    s.add_argument("a")
+    s.add_argument("b")
     s.set_defaults(func=cmd_compare)
 
     s = sub.add_parser("prefix", help="normalize a franchise title into a prefix")
@@ -303,7 +306,8 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_check)
 
     s = sub.add_parser("diff", help="compare a proposal with the fixed registry")
-    s.add_argument("registry"); s.add_argument("proposal")
+    s.add_argument("registry")
+    s.add_argument("proposal")
     s.set_defaults(func=cmd_diff)
 
     s = sub.add_parser("plan", help="step 3: can a saga keep its official names?")

@@ -10,7 +10,7 @@ def test_bundled_skill_files():
     files = skill.skill_files()
     assert {"SKILL.md", "references/algorithm.md"} <= set(files)
     head = files["SKILL.md"].decode("utf-8").split("---")[1]
-    desc = next(l for l in head.splitlines() if l.startswith("description:"))
+    desc = next(line for line in head.splitlines() if line.startswith("description:"))
     assert len(desc.split(":", 1)[1].strip()) <= 200  # Claude.ai limit
     assert "name: steam-sort-names" in head
 

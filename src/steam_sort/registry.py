@@ -30,7 +30,7 @@ def match_key(real_name: str) -> str:
 
 def parse_text(text: str) -> list[Mapping]:
     out = []
-    fenced = any(l.lstrip().startswith("```") for l in text.splitlines())
+    fenced = any(row.lstrip().startswith("```") for row in text.splitlines())
     inside = False
     for i, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith("```"):
