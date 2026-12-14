@@ -15,6 +15,11 @@ All notable changes to this project. The format follows
 
 - The README links my Steam profile in «Why I made this».
 - Small code clean-ups found by ruff (files written with `with`, explicit `zip(strict=False)`, clearer names). No change in behaviour.
+- The wishlist guide and the skill list the pitfalls seen when typing positions by hand: save by leaving the box, search matches parts of names, games at position 0, and never touching *Add to Cart*.
+
+### Fixed
+
+- `steam-sort wishlist check` treated games at position 0 (not ranked yet) as the first ones, so a right order was reported as wrong. Steam shows them last; `check` now does the same, lists them apart and leaves them out of the gaps note.
 
 ## [0.3.0] - 2026-12-12
 

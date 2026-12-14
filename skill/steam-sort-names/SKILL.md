@@ -60,6 +60,15 @@ order` (guide: https://github.com/liln0e/steam-sort-names/blob/main/docs/apply-i
 Writing to Steam's files is the user's decision: show the dry run, and never
 add `--write` or `--clean` unless they ask for it. Steam must be fully closed.
 
+If you order the wishlist yourself on the wishlist page (computer use or a
+browser tool), only type in the position boxes and use *Remove* for games the
+user wants gone. Never press *Add to Cart* or buy anything. After each number,
+press Enter and click an empty spot so it saves. Search with words only that
+game has (*Vengeance* also finds *Revengeance*). A game at position 0 is shown
+last and ignores being typed into the last place: put it at some position,
+then move the right game onto that position. Finish with `steam-sort wishlist
+check`.
+
 ## Pitfalls seen in practice
 
 * Steam skips a leading *The* / *A* on official titles (`The Forest` sorts under
