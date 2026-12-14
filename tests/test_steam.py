@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -195,3 +196,38 @@ def test_wishlist_check_priority_zero_is_shown_last():
     assert [e.title for e in c.unranked] == ["C"]
     c = wishlist.check(order, {"1": 0, "2": 1, "3": 2})
     assert [(want, e.title, now) for want, e, now in c.misplaced] == [(1, "A", 3), (2, "B", 1), (3, "C", 2)]
+
+
+def test_registry_folder_comes_first_on_windows(monkeypatch, tmp_path):
+    monkeypatch.setattr(steam.platform, "system", lambda: "Windows")
+    monkeypatch.setattr(steam, "registry_steam_paths", lambda: [tmp_path / "Games" / "Steam"])
+    roots = steam.steam_roots()
+    assert roots[0] == tmp_path / "Games" / "Steam"
+    assert Path("C:/Program Files (x86)/Steam") in roots
+
+
+def test_registry_lookup_never_fails():
+    # Real registry on Windows, nothing elsewhere: either way a list of paths.
+    assert all(isinstance(p, Path) for p in steam.registry_steam_paths())
+
+
+def test_write_is_atomic(fake, monkeypatch):
+    cs, *_ = fake
+    before = (cs / steam.NAMESPACE).read_bytes()
+    store = steam.Store.load(cs)
+    plan = steam.make_plan(store, {"70": "Half Life 01-1"}, clear_others=False)
+    new = steam.apply_plan(store, plan, now=1)
+
+    def crash(*_):
+        raise OSError("disk full")
+    monkeypatch.setattr(steam.os, "replace", crash)
+    with pytest.raises(OSError):
+        steam.write(cs, new, plan)
+    assert (cs / steam.NAMESPACE).read_bytes() == before
+    assert not list(cs.glob("*.tmp"))
+
+    monkeypatch.undo()
+    steam.write(cs, new, plan)
+    assert steam.Store.load(cs).names()["70"] == "Half Life 01-1"
+    assert "70" in steam.pending(cs)
+    assert not list(cs.glob("*.tmp"))

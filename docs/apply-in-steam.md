@@ -34,6 +34,9 @@ Each Steam account has a folder with a file that holds every sort name:
 | macOS | `~/Library/Application Support/Steam/userdata/<account>/config/cloudstorage/…` |
 | Linux | `~/.steam/steam/userdata/<account>/config/cloudstorage/…` (or `~/.local/share/Steam/…`, or the Flatpak folder) |
 
+On Windows the Steam folder is read from the registry first, so Steam installed
+on another drive is found too.
+
 Each game is an entry with its app id:
 
 ```json
@@ -213,7 +216,7 @@ renumbers them. Games still at position 0 are listed apart, as shown last.
 
 * **`several Steam accounts found`**: add `--account <id>` (the number from
   `steam-sort steam where` or the `userdata` folder name).
-* **`no Steam sort names found`**: Steam is somewhere else. Add
+* **`no Steam sort names found`**: Steam is somewhere the tool didn't look. Add
   `--steam-dir "D:\Steam"` (the folder that contains `userdata`).
 * **`could not tell whether Steam is running`**: make sure it is closed and
   add `--force`.
@@ -227,7 +230,8 @@ renumbers them. Games still at position 0 are listed apart, as shown last.
 
 * The commands are covered by automated tests on Windows, macOS and Linux,
   using a fake Steam folder: dry run, writing, backups, the upload queue,
-  `verify`, `clear`, `export` and the wishlist check.
+  `verify`, `clear`, `export` and the wishlist check. The files are replaced
+  in one step, so a crash or a full disk never leaves them half written.
 * On my real library (Windows) I ran `where`, `export`, the dry run of
   `apply`, `verify` and `wishlist check`. They read my real files and matched
   what Steam has.
