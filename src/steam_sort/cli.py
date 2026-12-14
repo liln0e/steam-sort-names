@@ -259,6 +259,10 @@ def cmd_wishlist(a) -> int:
         print(f"  extra    app {app} is on the wishlist but not in the list")
     if c.gaps:
         print("  note   Steam's positions have gaps (games were removed); moving any game and back renumbers them")
+    if c.unranked:
+        names = ", ".join(e.title for e in c.unranked)
+        print(f"  note   not ranked yet (position 0, shown last): {names}. Typing the last position on them "
+              "does nothing: put one at a position, then move the game that should be there onto it")
     if c.ok:
         print(f"OK: the {len(order) - len(c.missing)} games are in the right order")
         return 0
