@@ -157,7 +157,7 @@ uv tool install https://github.com/liln0e/steam-sort-names/archive/refs/heads/ma
 ```
 
 <p align="center">
-  <img src="docs/img/terminal.png" alt="steam-sort installing the skill, comparing two titles and planning the Fallout saga" width="100%">
+  <img src="docs/img/cli-demo.gif" alt="steam-sort comparing two titles, planning the Fallout saga and doing a dry run of steam apply" width="100%">
 </p>
 
 The AI makes the judgement calls (what is a pillar, an arc, a spin-off). The
