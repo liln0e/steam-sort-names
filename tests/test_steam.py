@@ -186,3 +186,12 @@ def test_wishlist_check(tmp_path, capsys):
     j.write_text(json.dumps(api), encoding="utf-8")
     assert main(["wishlist", "check", str(w), "--registry", str(reg), "--json", str(j)]) == 0
     assert "OK: the 4 games" in capsys.readouterr().out
+
+
+def test_wishlist_check_priority_zero_is_shown_last():
+    order = [wishlist.Entry("1", "A", None), wishlist.Entry("2", "B", None), wishlist.Entry("3", "C", None)]
+    c = wishlist.check(order, {"1": 1, "2": 2, "3": 0})
+    assert c.ok and not c.misplaced and not c.gaps
+    assert [e.title for e in c.unranked] == ["C"]
+    c = wishlist.check(order, {"1": 0, "2": 1, "3": 2})
+    assert [(want, e.title, now) for want, e, now in c.misplaced] == [(1, "A", 3), (2, "B", 1), (3, "C", 2)]

@@ -70,6 +70,7 @@ def fetch(steamid: str, timeout: int = 30) -> dict[str, int]:
 
 
 def positions(api_response: dict) -> dict[str, int]:
+    """App id -> priority. 0 means Steam has not ranked the game yet: it is shown last."""
     items = api_response.get("response", {}).get("items", [])
     return {str(i["appid"]): int(i.get("priority", 0)) for i in items}
 
@@ -79,11 +80,17 @@ class Check:
     misplaced: list   # (wanted position, entry, current position)
     missing: list     # entries not on the wishlist
     extra: list       # app ids on the wishlist but not in the list
-    gaps: bool        # positions are not exactly 1..n
+    gaps: bool        # ranked positions are not exactly 1..n
+    unranked: list    # entries with priority 0 (shown after every ranked game)
 
     @property
     def ok(self) -> bool:
         return not (self.misplaced or self.missing or self.extra)
+
+
+def _shown_position(priority: int) -> tuple:
+    # Priority 0 = not ranked yet: Steam shows those games after the ranked ones.
+    return (priority == 0, priority)
 
 
 def check(order: list[Entry], current: dict[str, int]) -> Check:
@@ -91,7 +98,10 @@ def check(order: list[Entry], current: dict[str, int]) -> Check:
     missing = [e for e in order if e.app not in current]
     listed = {e.app for e in order}
     extra = sorted(a for a in current if a not in listed)
-    ranked = sorted(present, key=lambda e: current[e.app])
-    misplaced = [(i, e, ranked.index(e) + 1) for i, e in enumerate(present, 1) if ranked[i - 1] != e]
-    gaps = sorted(current.values()) != list(range(1, len(current) + 1))
-    return Check(misplaced, missing, extra, gaps)
+    shown = sorted(present, key=lambda e: _shown_position(current[e.app]))
+    where = {e.app: i for i, e in enumerate(shown, 1)}
+    misplaced = [(i, e, where[e.app]) for i, e in enumerate(present, 1) if shown[i - 1] != e]
+    ranked = sorted(p for p in current.values() if p)
+    gaps = ranked != list(range(1, len(ranked) + 1))
+    unranked = [e for e in present if current[e.app] == 0]
+    return Check(misplaced, missing, extra, gaps, unranked)
