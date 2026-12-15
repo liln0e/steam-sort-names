@@ -250,4 +250,4 @@ push.
 
 ## License
 
-[MIT](LICENSE) © Noelia Castro
+[MIT](LICENSE) © Noelia Castro Rodríguez
