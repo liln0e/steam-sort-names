@@ -208,10 +208,10 @@ prose (see [examples/registry.md](examples/registry.md)).
 
 ## 🚀 Into Steam in one go
 
-Pasting 190 names one by one in *Properties → Sort as* is slow, so the CLI
+Pasting about 190 names one by one in *Properties → Sort as* is slow, so the CLI
 can write them all at once, straight into Steam's own file, and Steam uploads
-them to the cloud the next time it starts. It's the same method I used on my
-library:
+them to the cloud the next time it starts. It makes the same edit I used to put
+my own names into Steam (back then with two PowerShell scripts):
 
 ```bash
 steam-sort steam export -o sort-names-before.txt         # your old names, just in case

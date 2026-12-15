@@ -17,7 +17,7 @@ All notable changes to this project. The format follows
 
 ### Changed
 
-- The README links my Steam profile in «Why I made this».
+- The README links my Steam profile in "Why I made this".
 - `steam apply --write` and `steam clear --write` replace Steam's files atomically (temporary file, then one rename), so a crash or a full disk never leaves them half written.
 - Small code clean-ups found by ruff (files written with `with`, explicit `zip(strict=False)`, clearer names). No change in behaviour.
 - The wishlist guide and the skill list the pitfalls seen when typing positions by hand: save by leaving the box, search matches parts of names, games at position 0, and never touching *Add to Cart*.
@@ -40,7 +40,7 @@ All notable changes to this project. The format follows
 
 ### Added
 
-- «Why I made this» in the README, and the Final Fantasy before/after image.
+- "Why I made this" in the README, and the Final Fantasy before/after image.
 
 ### Fixed
 
