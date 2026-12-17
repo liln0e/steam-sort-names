@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections import defaultdict
 from dataclasses import dataclass
 
 from . import codes
-from .order import clean, compare, display_key, sort_key
+from .order import clean, compare, display_key, sort_key, strip_article
 from .prefix import normalize_prefix
 from .registry import Mapping, match_key
 
@@ -135,9 +136,11 @@ def plan(intended: list[str], library: list[str] | None = None, ignore_articles:
     def key(n):
         return display_key(n, ignore_articles)
 
+    if not intended:
+        return Plan([], [], True, [])
     steam = sorted(intended, key=key)
     unreliable = []
-    for a, b in zip(steam, steam[1:], strict=False):
+    for a, b in itertools.pairwise(steam):
         c = compare(_strip(a, ignore_articles), _strip(b, ignore_articles))
         if not c.reliable:
             unreliable.append((a, b, c.reason))
@@ -150,7 +153,6 @@ def plan(intended: list[str], library: list[str] | None = None, ignore_articles:
 
 
 def _strip(name: str, ignore_articles: bool) -> str:
-    from .order import strip_article
     return strip_article(name) if ignore_articles else clean(name)
 
 
