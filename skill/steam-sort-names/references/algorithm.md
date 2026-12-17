@@ -182,7 +182,8 @@ no usable numbering → one block per main-line entry, `01`, `02` … by release
 
 Same priority as the registry; they go at the end of the library and the name has
 no leading article. Default prefixes (rename them to taste, keep the `Z` + letter
-trick so they sort last and in a fixed order):
+trick so they sort last and in a fixed order; when the registry already uses
+other prefixes for these categories, those win):
 
 * `Zx Achievements.` — games whose achievement icons form letters, text or
   symbols for profile showcases. Being an "achievement hunter" game is not enough.
@@ -190,7 +191,8 @@ trick so they sort last and in a fixed order):
 * `Zz Adult.` — games whose main purpose is explicit sexual content, or with
   Steam's *Adult Only Sexual Content* notice. Mature themes, occasional scenes or
   violence are not enough. An adult game always goes here, even if it belongs to
-  a saga (mention it under *Doubts*).
+  a saga (mention it under *Doubts*). `steam-sort steam info "<title>"` shows
+  the notice when the game is in the user's Steam.
 
 Format: `Zz Adult. Name` for a single game; `Zz Adult. Series NN` for a series
 (two or more games on PC with the same base title; official episode number, or
