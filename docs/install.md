@@ -62,7 +62,7 @@ To update later, run the same line with `--reinstall` added
 <details>
 <summary>Prefer pip or pipx?</summary>
 
-You need Python 3.10 or newer (Windows: `winget install Python.Python.3.13`,
+You need Python 3.10 or newer (Windows: `winget install Python.Python.3.14`,
 macOS: `brew install python`, Debian/Ubuntu: `sudo apt install python3 pipx`).
 
 ```bash
@@ -264,7 +264,7 @@ review: December 2026.
 
 | What | How |
 |---|---|
-| The CLI on Windows, macOS and Linux | Automated tests on every push, with Python 3.10 and 3.13 |
+| The CLI on Windows, macOS and Linux | Automated tests on every push, with Python 3.10 and 3.14 |
 | `steam-sort skill install` / `uninstall` / `where` | Automated tests on all three systems, plus by hand on Windows |
 | `steam-sort skill zip` | Checked that the ZIP has the `steam-sort-names/` folder at the top, as Claude.ai expects |
 | Installing the CLI with uv from GitHub | By hand on Windows (install and `--reinstall` update) |

@@ -241,12 +241,14 @@ process, with what each run uncovered, is in the
 ```bash
 git clone https://github.com/liln0e/steam-sort-names
 cd steam-sort-names
-python -m pip install -e . pytest
+python -m pip install -e . pytest ruff
 pytest
+ruff check .
 ```
 
-The tests run on Windows, macOS and Linux with Python 3.10 and 3.13 on every
-push.
+The tests run on Windows, macOS and Linux with Python 3.10 and 3.14 on every
+push. Pushing a `v*` tag publishes a release with the skill ZIP and the prompt
+file.
 
 ## License
 
