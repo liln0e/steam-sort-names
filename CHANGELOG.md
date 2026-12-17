@@ -6,6 +6,20 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `steam apply` and `steam verify` also find games in Steam's own cache (`appcache/appinfo.vdf` and `packageinfo.vdf`), so a game bought after the library list was made gets its name without editing the list. Only games that a known licence grants are used, and they are listed in the output.
+- `steam info "<title or app id>"` shows what Steam's cache knows about a game: type, release date, licence, mature-content notices (such as *Adult Only Sexual Content*) and its current sort name.
+
+### Changed
+
+- The skill reuses the registry's prefixes for the themed categories when they differ from the defaults, and says how to handle games newer than the lists.
+
+### Fixed
+
+- `steam verify` and `steam where` no longer print `(version None)` when Steam has not written a namespace version yet.
+- Piping the output into a command that stops reading early (such as `head`) no longer prints `error: [Errno 32] Broken pipe`.
+
 ## [0.3.2] - 2026-12-17
 
 ### Added
