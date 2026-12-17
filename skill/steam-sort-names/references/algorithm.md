@@ -185,16 +185,17 @@ no leading article. Default prefixes (rename them to taste, keep the `Z` + lette
 trick so they sort last and in a fixed order; when the registry already uses
 other prefixes for these categories, those win):
 
-* `Zx Achievements.` — games whose achievement icons form letters, text or
-  symbols for profile showcases. Being an "achievement hunter" game is not enough.
-* `Zy Software.` — programs and utilities that are not games.
-* `Zz Adult.` — games whose main purpose is explicit sexual content, or with
+* `Zx Adult.` — games whose main purpose is explicit sexual content, or with
   Steam's *Adult Only Sexual Content* notice. Mature themes, occasional scenes or
   violence are not enough. An adult game always goes here, even if it belongs to
-  a saga (mention it under *Doubts*). `steam-sort steam info "<title>"` shows
-  the notice when the game is in the user's Steam.
+  a saga or is an achievement-art game (mention it under *Doubts*).
+  `steam-sort steam info "<title>"` shows the notice when the game is in the
+  user's Steam.
+* `Zy Achievements.` — games whose achievement icons form letters, text or
+  symbols for profile showcases. Being an "achievement hunter" game is not enough.
+* `Zz Software.` — programs and utilities that are not games.
 
-Format: `Zz Adult. Name` for a single game; `Zz Adult. Series NN` for a series
+Format: `Zx Adult. Name` for a single game; `Zx Adult. Series NN` for a series
 (two or more games on PC with the same base title; official episode number, or
 release order). A concrete hint that cannot be verified goes to *Doubts*
 without moving the game; an odd title is not a hint.
