@@ -6,6 +6,8 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 ### Added
 
 - [Use it for free, or by hand](docs/free-and-manual.md): the free ways to run the skill (Claude.ai Free, the Gemini app, ChatGPT Projects, Antigravity CLI, a local open-source setup with Ollama and OpenCode or Codex, any chat AI) and how to sort a saga by hand with the CLI.
@@ -115,7 +117,8 @@ First version (not published as a GitHub release).
 - The `steam-sort` CLI: `sort`, `compare`, `prefix`, `make`, `parse`, `check`, `diff` and `plan`, Python 3.10+ with no dependencies.
 - A case study and example files.
 
-[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/liln0e/steam-sort-names/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/liln0e/steam-sort-names/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/liln0e/steam-sort-names/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/liln0e/steam-sort-names/compare/v0.2.1...v0.3.0
