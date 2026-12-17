@@ -69,7 +69,8 @@ app ids and start Steam. That's what `steam-sort steam apply` does.
   * from the name itself, written as `Half Life 02 -> Half-Life 2 (app 220)`;
   * from Steam: a game that already has exactly that sort name is found
     automatically;
-  * from Steam's own cache (`appcache/appinfo.vdf` and `packageinfo.vdf`), for
+  * from Steam's own cache (`appcache/packageinfo.vdf` and `appinfo.vdf`, which
+    newer clients split into `appcache/appinfo/appinfo_00.vdf` … `appinfo_ff.vdf`), for
     a game you got after making the library list. Only games that one of your
     licences grants are used, and the dry run lists them under *found … only
     in Steam's own cache*, so you can check them.
@@ -254,8 +255,9 @@ renumbers them. Games still at position 0 are listed apart, as shown last.
   `apply`, `verify` and `wishlist check`. They read my real files and matched
   what Steam has.
 * The writing itself is the method that put my ~190 names into Steam in
-  November 2026, there with two PowerShell scripts. This command does the
-  same edit, but I haven't run `--write` on my real library since, because
-  there was nothing to change.
+  November 2026, there with two PowerShell scripts. In December 2026 I redid
+  my whole library with this command: `steam clear --write`, start Steam,
+  then `steam apply … --clean --write` and `steam verify`. All 192 names came
+  back, synced to the cloud, identical to the ones I had before.
 * The folders for macOS and Linux are Steam's usual ones, not tried on a real
   machine. If yours is elsewhere, use `--steam-dir`.

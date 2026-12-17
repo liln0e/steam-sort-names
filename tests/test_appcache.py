@@ -48,6 +48,21 @@ def appinfo_bytes(apps, version=0x29):
     return magic + struct.pack("<q", table_at) + body + table
 
 
+def appinfo_shard_bytes(apps):
+    """One format-42 shard (appinfo/appinfo_XX.vdf): header, 80-byte index, keys, data."""
+    keys = []
+    blobs = [b"\x11" * 20 + _kv({"appinfo": {"appid": app, "common": common}}, keys)
+             for app, common in apps.items()]
+    index, offset = b"", 0
+    for app, blob in zip(apps, blobs, strict=True):
+        index += struct.pack("<IIII", app, offset, len(blob), 0x40) + b"\0" * 64
+        offset += len(blob)
+    table = b"".join(k.encode() + b"\0" for k in keys)
+    data = b"".join(blobs)
+    head = struct.pack("<9I8x", 0x0756442A, 1, 0, 256, len(apps), len(index), len(keys), len(table), len(data))
+    return head + index + table + data
+
+
 def packageinfo_bytes(packages):
     """packages: {package id: [app ids]}."""
     out = struct.pack("<II", 0x06565528, 1)
@@ -69,7 +84,11 @@ PACKAGES = {0: [501], 10: [70], 20: [500, 502]}
 def add_cache(cs, version=0x29):
     folder = appcache.steam_folder(cs) / "appcache"
     folder.mkdir()
-    (folder / appcache.APPINFO).write_bytes(appinfo_bytes(APPS, version))
+    if version == 0x2A:
+        (folder / appcache.APPINFO_SHARDS).mkdir()
+        (folder / appcache.APPINFO_SHARDS / "appinfo_00.vdf").write_bytes(appinfo_shard_bytes(APPS))
+    else:
+        (folder / appcache.APPINFO).write_bytes(appinfo_bytes(APPS, version))
     (folder / appcache.PACKAGEINFO).write_bytes(packageinfo_bytes(PACKAGES))
 
 
@@ -84,11 +103,36 @@ def test_parse_appinfo_versions(version):
     assert not apps["70"].adult
 
 
+def test_parse_appinfo_shard():
+    apps = appcache.parse_appinfo_shard(appinfo_shard_bytes(APPS))
+    assert apps["70"].name == "Half-Life" and apps["70"].released == 910396800
+    assert apps["500"].adult and apps["502"].type == "music"
+    assert appcache.parse_appinfo(appinfo_shard_bytes(APPS)).keys() == apps.keys()
+    assert appcache.parse_appinfo_shard(appinfo_shard_bytes({})) == {}
+
+
+def test_load_reads_shards_and_skips_damaged_ones(tmp_path):
+    folder = tmp_path / "appcache"
+    (folder / appcache.APPINFO_SHARDS).mkdir(parents=True)
+    (folder / appcache.APPINFO).write_bytes(appinfo_bytes({70: {"name": "Old Name", "type": "Game"}}))
+    shards = folder / appcache.APPINFO_SHARDS
+    (shards / "appinfo_00.vdf").write_bytes(appinfo_shard_bytes({70: APPS[70], 501: APPS[501]}))
+    (shards / "appinfo_01.vdf").write_bytes(appinfo_shard_bytes({500: APPS[500]}))
+    (shards / "appinfo_02.vdf").write_bytes(b"garbage!" * 10)
+    (folder / appcache.PACKAGEINFO).write_bytes(packageinfo_bytes(PACKAGES))
+    cache = appcache.load(tmp_path)
+    assert cache.apps["70"].name == "Half-Life"          # the shard wins over a stale appinfo.vdf
+    assert set(cache.apps) == {"70", "500", "501"}
+    assert cache.owned_ids()["new game"] == ["500"]
+
+
 def test_parse_rejects_other_files():
     with pytest.raises(ValueError):
         appcache.parse_appinfo(b"not a steam file")
     with pytest.raises(ValueError):
         appcache.parse_packageinfo(b"\0" * 4)
+    with pytest.raises(ValueError):
+        appcache.parse_appinfo_shard(b"\0" * 64)
 
 
 def test_licensed_skips_base_package_and_non_library_types():
@@ -104,10 +148,10 @@ def test_licensed_skips_base_package_and_non_library_types():
 
 # ----------------------------------------------------------------- CLI
 
-@pytest.fixture
-def steam_dir(tmp_path, monkeypatch):
+@pytest.fixture(params=[0x29, 0x2A], ids=["appinfo.vdf", "shards"])
+def steam_dir(tmp_path, monkeypatch, request):
     cs = make_steam(tmp_path, [entry("70", "Half Life 01")])
-    add_cache(cs)
+    add_cache(cs, request.param)
     monkeypatch.setattr(steam, "steam_running", lambda: False)
     return cs, tmp_path
 

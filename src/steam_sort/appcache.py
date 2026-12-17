@@ -3,7 +3,9 @@
 Steam keeps two binary files in ``<Steam>/appcache``:
 
 * ``appinfo.vdf``: name, type, release date and content descriptors of every
-  app the client has looked at (owned, family-shared, wishlisted, visited);
+  app the client has looked at (owned, family-shared, wishlisted, visited).
+  Since December 2026 the client splits it into 256 files,
+  ``appinfo/appinfo_00.vdf`` to ``appinfo_ff.vdf`` (format 42);
 * ``packageinfo.vdf``: the packages (licences) the client knows about, with
   the app ids each one grants.
 
@@ -21,6 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 APPINFO = "appinfo.vdf"
+APPINFO_SHARDS = "appinfo"          # folder with appinfo_00.vdf ... appinfo_ff.vdf
 PACKAGEINFO = "packageinfo.vdf"
 
 # Steam's content descriptor ids (store page "Mature Content Description").
@@ -100,12 +103,78 @@ def _numbers(section) -> tuple:
     return tuple(out)
 
 
+def _app(app_id, kv: dict) -> App | None:
+    common = kv.get("appinfo", kv).get("common", {})
+    if not isinstance(common, dict):
+        return None
+    released = common.get("steam_release_date") or common.get("original_release_date")
+    try:
+        released = int(released) if released else None
+    except (TypeError, ValueError):
+        released = None
+    return App(
+        app=str(app_id),
+        name=str(common.get("name", "")),
+        type=str(common.get("type", "")).lower(),
+        released=released,
+        descriptors=_numbers(common.get("content_descriptors")),
+    )
+
+
+def _strings(data: bytes, at: int, count: int) -> list[str]:
+    out = []
+    for _ in range(count):
+        s, at = _cstring(data, at)
+        out.append(s)
+    return out
+
+
+# Format 42 (one shard): a 44-byte header, an index with one 80-byte entry per
+# app, a string table for the KeyValues keys, then the apps' data.
+_SHARD_HEADER = struct.Struct("<9I8x")   # magic, universe, ?, shards, apps, index size, keys, keys size, data size
+_SHARD_DATA_SKIP = 20                    # SHA-1 of the text KeyValues before each app's data
+
+
+def parse_appinfo_shard(data: bytes) -> dict[str, App]:
+    """Apps in one ``appinfo/appinfo_XX.vdf`` shard (format 42)."""
+    if len(data) < _SHARD_HEADER.size:
+        raise ValueError("appinfo shard is too short")
+    magic, _, _, _, count, index_size, keys, keys_size, data_size = _SHARD_HEADER.unpack_from(data, 0)
+    if magic != 0x0756442A:
+        raise ValueError(f"unknown appinfo shard format ({magic:#x})")
+    index = _SHARD_HEADER.size
+    table = index + index_size
+    base = table + keys_size
+    if not count:
+        return {}
+    if index_size % count or base + data_size > len(data):
+        raise ValueError("damaged appinfo shard")
+    step = index_size // count
+    strings = _strings(data, table, keys)
+    apps: dict[str, App] = {}
+    for n in range(count):
+        app_id, offset, size = struct.unpack_from("<III", data, index + n * step)
+        start = base + offset
+        if offset + size > data_size or size <= _SHARD_DATA_SKIP:
+            continue
+        try:
+            kv, _ = _kv(data, start + _SHARD_DATA_SKIP, strings)
+        except (ValueError, IndexError, struct.error):
+            continue  # one damaged entry does not spoil the rest
+        app = _app(app_id, kv)
+        if app:
+            apps[app.app] = app
+    return apps
+
+
 def parse_appinfo(data: bytes) -> dict[str, App]:
-    """Apps in an ``appinfo.vdf`` (formats 27, 28 and 29)."""
+    """Apps in an ``appinfo.vdf`` (formats 27, 28 and 29) or in one shard (42)."""
     if len(data) < 8:
         raise ValueError("appinfo.vdf is too short")
     magic = struct.unpack_from("<I", data, 0)[0]
     version = magic & 0xFF
+    if magic == 0x0756442A:
+        return parse_appinfo_shard(data)
     if magic >> 8 != 0x075644 or version not in (0x27, 0x28, 0x29):
         raise ValueError(f"unknown appinfo.vdf format ({magic:#x})")
     i = 8
@@ -115,10 +184,7 @@ def parse_appinfo(data: bytes) -> dict[str, App]:
         table = struct.unpack_from("<q", data, i)[0]
         i += 8
         count = struct.unpack_from("<I", data, table)[0]
-        j, strings = table + 4, []
-        for _ in range(count):
-            s, j = _cstring(data, j)
-            strings.append(s)
+        strings = _strings(data, table + 4, count)
         end = table
     # per app: id, size, then (state, last update, token, sha1, change number[, binary sha1])
     header = 4 + 4 + 8 + 20 + 4 + (20 if version >= 0x28 else 0)
@@ -133,21 +199,9 @@ def parse_appinfo(data: bytes) -> dict[str, App]:
             kv, _ = _kv(data, start + header, strings)
         except (ValueError, IndexError, struct.error):
             continue  # one damaged entry does not spoil the rest
-        common = kv.get("appinfo", kv).get("common", {})
-        if not isinstance(common, dict):
-            continue
-        released = common.get("steam_release_date") or common.get("original_release_date")
-        try:
-            released = int(released) if released else None
-        except (TypeError, ValueError):
-            released = None
-        apps[str(app_id)] = App(
-            app=str(app_id),
-            name=str(common.get("name", "")),
-            type=str(common.get("type", "")).lower(),
-            released=released,
-            descriptors=_numbers(common.get("content_descriptors")),
-        )
+        app = _app(app_id, kv)
+        if app:
+            apps[app.app] = app
     return apps
 
 
@@ -215,6 +269,13 @@ def load(steam_dir: Path) -> Cache:
     folder = Path(steam_dir) / "appcache"
     if (folder / APPINFO).is_file():
         cache.apps = parse_appinfo((folder / APPINFO).read_bytes())
+    # Newer clients keep the apps in 256 shards instead; they win over a stale
+    # appinfo.vdf left behind by an older client.
+    for shard in sorted((folder / APPINFO_SHARDS).glob("appinfo_*.vdf")):
+        try:
+            cache.apps.update(parse_appinfo_shard(shard.read_bytes()))
+        except (ValueError, IndexError, struct.error):
+            continue  # one damaged shard does not spoil the rest
     if (folder / PACKAGEINFO).is_file():
         cache.packages = parse_packageinfo((folder / PACKAGEINFO).read_bytes())
     return cache
