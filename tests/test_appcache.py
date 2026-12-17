@@ -159,11 +159,11 @@ def steam_dir(tmp_path, monkeypatch, request):
 def test_apply_finds_new_game_in_cache(steam_dir, capsys):
     cs, tmp = steam_dir
     names = tmp / "names.txt"
-    names.write_text("Zz Adult. New Game -> New Game\nWish 01 -> Wishlisted Game\n", encoding="utf-8")
+    names.write_text("Zx Adult. New Game -> New Game\nWish 01 -> Wishlisted Game\n", encoding="utf-8")
     assert main(["steam", "apply", str(names), "--steam-dir", str(tmp / "Steam")]) == 0
     out = capsys.readouterr().out
     assert "only in Steam's own cache" in out and "New Game (app 500)" in out
-    assert "(none)  =>  Zz Adult. New Game" in out
+    assert "(none)  =>  Zx Adult. New Game" in out
     assert "line 2: Wishlisted Game" in out        # not licensed: skipped, not set
 
 
