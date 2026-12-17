@@ -28,8 +28,8 @@ ask for confirmation.
 ## Workflow
 
 1. Read every input file completely.
-2. Step 0: copy registry lines; route themed categories (`Zx Achievements.`,
-   `Zy Software.`, `Zz Adult.` by default, but if the registry already uses
+2. Step 0: copy registry lines; route themed categories (`Zx Adult.`,
+   `Zy Achievements.`, `Zz Software.` by default, but if the registry already uses
    other prefixes for them, use those). To check the adult notice of a game
    in the user's Steam, run `steam-sort steam info "<title>"`.
 3. Step 1: group by franchise and choose the prefix. Normalize it with

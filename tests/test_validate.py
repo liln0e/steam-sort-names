@@ -10,7 +10,7 @@ def test_clean_list():
 
 
 def test_years_in_titles_are_not_codes():
-    assert issues("Zx Achievements. USA 2020 -> USA 2020\nMetro 2033 -> Metro 2033") == []
+    assert issues("Zy Achievements. USA 2020 -> USA 2020\nMetro 2033 -> Metro 2033") == []
     out = issues("A 05-03-1 -> A")
     assert any("not a valid code" in i for i in out)
 
