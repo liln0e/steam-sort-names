@@ -179,7 +179,7 @@ commands use it to verify their answer:
 | `plan [file] [--library L]` | can this saga keep its official names? (exit code 0 = yes) |
 | `check FILE [--library L]` | duplicates, prefix spelling, code clashes, sagas split by other games |
 | `diff REGISTRY PROPOSAL` | where a proposal disagrees with the registry |
-| `steam where / export / apply / clear / verify` | read and write the sort names in Steam's own files ([guide](docs/apply-in-steam.md)) |
+| `steam where / export / info / apply / clear / verify` | read and write the sort names in Steam's own files; `info` shows what Steam knows about a game ([guide](docs/apply-in-steam.md)) |
 | `wishlist order / check` | the position for each wishlist game, and check the real wishlist |
 
 <details>
