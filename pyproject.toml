@@ -12,9 +12,23 @@ license-files = ["LICENSE"]
 authors = [{ name = "liln0e" }]
 requires-python = ">=3.10"
 dependencies = []
+keywords = ["steam", "library", "sort", "cli", "agent-skills", "claude"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Games/Entertainment",
+    "Topic :: Utilities",
+]
 
 [project.urls]
 Homepage = "https://github.com/liln0e/steam-sort-names"
+Documentation = "https://github.com/liln0e/steam-sort-names/blob/main/docs/install.md"
+Changelog = "https://github.com/liln0e/steam-sort-names/blob/main/CHANGELOG.md"
+Issues = "https://github.com/liln0e/steam-sort-names/issues"
 
 [project.scripts]
 steam-sort = "steam_sort.cli:main"
@@ -33,9 +47,10 @@ packages = ["steam_sort", "steam_sort.skill_data", "steam_sort.skill_data.refere
 target-version = "py310"
 
 [tool.ruff.lint]
-# pyflakes, the error-prone pycodestyle checks, bugbear and simplify.
+# pyflakes, the error-prone pycodestyle checks, bugbear, simplify, pyupgrade,
+# comprehensions, misc. lints and pylint errors.
 # Long lines are fine here: help texts and messages read better unwrapped.
-select = ["E4", "E7", "E9", "F", "W", "B", "SIM"]
+select = ["E4", "E7", "E9", "F", "W", "B", "SIM", "UP", "C4", "PIE", "PLE"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

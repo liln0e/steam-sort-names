@@ -162,7 +162,7 @@ class Store:
     entries: list  # [[app id, entry dict], ...]
 
     @classmethod
-    def load(cls, cloudstorage: Path) -> "Store":
+    def load(cls, cloudstorage: Path) -> Store:
         data = json.loads((cloudstorage / NAMESPACE).read_text(encoding="utf-8"))
         return cls(data)
 

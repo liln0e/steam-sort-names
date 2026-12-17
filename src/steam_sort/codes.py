@@ -46,7 +46,7 @@ class Code:
     plus: tuple[int, ...] = ()
 
     @classmethod
-    def parse(cls, text: str) -> "Code":
+    def parse(cls, text: str) -> Code:
         m = CODE_RE.fullmatch(text)
         if not m:
             raise ValueError(f"not a valid code: {text!r}")
