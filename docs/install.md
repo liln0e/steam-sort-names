@@ -12,13 +12,18 @@ steam-sort-names has two parts. Pick what you need:
 |---|---|---|
 | **Claude Code** (terminal, desktop app, IDE) | skill folder | [Claude Code](#claude-code) |
 | **Claude.ai** and the Claude desktop app | upload a ZIP | [Claude.ai](#claudeai-and-the-claude-apps) |
-| **ChatGPT** | upload a ZIP, or a Custom GPT / Project | [ChatGPT](#chatgpt) |
+| **ChatGPT** | a Project (any plan), or a ZIP in Skills (Business, Enterprise, Edu) | [ChatGPT](#chatgpt) |
 | **OpenAI Codex** (CLI, IDE extension, ChatGPT desktop) | skill folder | [Codex](#openai-codex) |
-| **Gemini CLI** | skill folder or `gemini skills install` | [Gemini CLI](#gemini-cli) |
-| **Gemini app** (gemini.google.com) | a Gem | [Gemini app](#gemini-app-gems) |
+| **Antigravity** (CLI and app; replaced Gemini CLI) | skill folder | [Antigravity](#antigravity-cli-and-app) |
+| **Gemini app** (gemini.google.com) | upload the ZIP as a skill | [Gemini app](#gemini-app) |
 | **GitHub Copilot** (VS Code, Visual Studio, Copilot CLI) | skill folder | [Copilot](#github-copilot) |
 | **Cursor** | skill folder | [Cursor](#cursor) |
+| **OpenCode** (open source, works with local models) | skill folder | [OpenCode](#opencode) |
 | Any other chat AI (Le Chat, Grok, DeepSeek, Perplexity, Copilot app...) | one Markdown file | [Any other AI](#any-other-ai) |
+
+**No paid AI?** Most of these have a free plan, and the skill also runs on
+local open-source models or entirely by hand:
+[Use it for free, or by hand](free-and-manual.md).
 
 Every tool on the list reads the same open [Agent Skills](https://agentskills.io)
 format, so the files are identical everywhere: only the folder changes.
@@ -91,8 +96,8 @@ It contains the skill folder. Wherever this guide says
 ## Step 2 · Give the skill to your AI
 
 `steam-sort skill install` copies the skill to the folder each tool reads. With
-no options it installs it for **Claude Code, Codex, Gemini CLI, Copilot and
-Cursor at once**:
+no options it installs it for **Claude Code, Codex, Antigravity, OpenCode,
+Copilot and Cursor at once** (and the Gemini CLI folder):
 
 ```bash
 steam-sort skill install
@@ -129,20 +134,21 @@ folder inside.
 
 ### ChatGPT
 
-**With Skills** (where your plan has them): open **Skills → Create → Upload
-from your computer** and choose **`steam-sort-names.zip`** (from the release or
-`steam-sort skill zip`). Then mention it with `@steam-sort-names` or just ask.
-
-**Without Skills**, use a Custom GPT or a Project:
+**With a Project** (every plan, Free included):
 
 1. Get the single-file version: **`steam-sort-names-prompt.md`** from the
    [latest release](https://github.com/liln0e/steam-sort-names/releases/latest),
    or `steam-sort skill prompt -o steam-sort-names-prompt.md`.
-2. *Custom GPT*: **Explore GPTs → Create → Configure**, upload the file under
-   **Knowledge** and write in **Instructions**: "Follow the attached
-   steam-sort-names rules to give Steam games sort names."
-   *Project*: create a Project, add the file, and paste the same line in the
-   Project instructions.
+2. Create a Project, add the file, and write in the Project instructions:
+   "Follow the attached steam-sort-names rules to give Steam games sort names."
+
+New Custom GPTs can no longer be created on personal accounts, so use a Project
+instead.
+
+**With Skills** (Business, Enterprise and Edu workspaces): open **Plugins** in
+the sidebar, go to the **Skills** tab, choose **Create → Upload from your
+computer** and pick **`steam-sort-names.zip`** (from the release or
+`steam-sort skill zip`). ChatGPT scans it before it becomes available.
 
 ### OpenAI Codex
 
@@ -156,28 +162,33 @@ steam-sort skill install --for codex
 Run `/skills` in Codex to check it is there, or mention it with
 `$steam-sort-names`.
 
-### Gemini CLI
+### Antigravity (CLI and app)
+
+Antigravity replaced Gemini CLI for free and Google AI subscriptions in June
+2026. It reads personal skills from `~/.agents/skills` (CLI and app) and
+`~/.gemini/skills` (CLI only), so the default install already covers it:
 
 ```bash
-steam-sort skill install --for gemini
+steam-sort skill install --for antigravity
 ```
 
-or let Gemini CLI fetch it from GitHub:
+For one project, add `--project .`: Antigravity reads `.agents/skills/` in the
+workspace.
 
-```bash
-gemini skills install https://github.com/liln0e/steam-sort-names.git --path skill/steam-sort-names
-```
+**Gemini CLI** still runs with a paid Gemini API key and reads
+`~/.gemini/skills` and `~/.agents/skills`; `steam-sort skill install --for gemini`
+writes the first one.
 
-Check with `/skills list`. Gemini asks for your permission the first time it
-activates a skill.
+### Gemini app
 
-### Gemini app (Gems)
+Skills replaced Gems in the Gemini app, and they accept the same ZIP:
 
-1. Get **`steam-sort-names-prompt.md`** (release page, or
-   `steam-sort skill prompt -o steam-sort-names-prompt.md`).
-2. On gemini.google.com open **Gems → New Gem**, give it a name, add the file
-   under **Knowledge** and write in the instructions: "Follow the attached
-   steam-sort-names rules to give Steam games sort names."
+1. Get **`steam-sort-names.zip`** from the
+   [latest release](https://github.com/liln0e/steam-sort-names/releases/latest)
+   (or `steam-sort skill zip`).
+2. On gemini.google.com open **Customize → Skills → Create → Upload**, choose
+   the ZIP and press **Create**.
+3. In a chat, type `/` and pick **steam-sort-names**.
 
 ### GitHub Copilot
 
@@ -197,6 +208,17 @@ steam-sort skill install --for cursor
 ```
 
 Cursor reads the shared `~/.agents/skills/` folder (the same one as Codex).
+
+### OpenCode
+
+```bash
+steam-sort skill install --for opencode
+```
+
+[OpenCode](https://opencode.ai) is open source and works with local models
+through Ollama. It reads `~/.agents/skills/` (and `~/.claude/skills/`), so the
+default install covers it too. Running it fully offline is explained in
+[Use it for free, or by hand](free-and-manual.md#local-and-open-source-ollama--opencode-or-codex).
 
 ### Any other AI
 
@@ -221,8 +243,8 @@ fine: the rules explain how.
 | Tool | Your user folder | One project only |
 |---|---|---|
 | Claude Code | `~/.claude/skills/steam-sort-names/` | `.claude/skills/steam-sort-names/` |
-| Codex, Cursor (shared) | `~/.agents/skills/steam-sort-names/` | `.agents/skills/steam-sort-names/` |
-| Gemini CLI | `~/.gemini/skills/steam-sort-names/` (also reads `~/.agents/skills/`) | `.gemini/skills/steam-sort-names/` |
+| Codex, Antigravity, OpenCode, Cursor (shared) | `~/.agents/skills/steam-sort-names/` | `.agents/skills/steam-sort-names/` |
+| Gemini CLI (also read by Antigravity CLI) | `~/.gemini/skills/steam-sort-names/` | `.gemini/skills/steam-sort-names/` |
 | GitHub Copilot | `~/.copilot/skills/steam-sort-names/` | `.github/skills/steam-sort-names/` |
 
 Each folder holds `SKILL.md` and `references/algorithm.md`.
@@ -279,11 +301,14 @@ this guide come from each tool's official documentation:
 | AI | Source |
 |---|---|
 | Claude Code, Claude.ai | [Claude Help Center](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
-| ChatGPT, Codex | [OpenAI: Build skills](https://learn.chatgpt.com/docs/build-skills), [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
-| Gemini CLI | [Gemini CLI: Agent Skills](https://geminicli.com/docs/cli/skills/). `gemini skills install` has not been run. |
+| ChatGPT, Codex | [OpenAI: Build skills](https://learn.chatgpt.com/docs/build-skills), [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), [ChatGPT Free plan](https://help.openai.com/en/articles/9275245-using-chatgpt-s-free-plan) |
+| Antigravity, Gemini CLI | [Antigravity: customization discovery](https://antigravity.google/docs/customization-discovery/), [Gemini CLI: Agent Skills](https://geminicli.com/docs/cli/skills/) |
+| Gemini app | [Create & manage skills](https://support.google.com/gemini/answer/17094296), [Transfer skills from other platforms](https://support.google.com/gemini/answer/18977944) |
+| OpenCode | [OpenCode: Agent Skills](https://opencode.ai/docs/skills) |
 | GitHub Copilot | [VS Code: Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) |
 | Cursor | [Cursor: Agent Skills](https://cursor.com/docs/skills) |
-| Gems, Custom GPTs and other chat AIs | Not tested with the prompt file |
+| ChatGPT Projects and other chat AIs | Not tested with the prompt file |
+| Local models (Ollama) | Not tested; see the hardware notes in [the free guide](free-and-manual.md#local-and-open-source-ollama--opencode-or-codex) |
 
 These tools change often. If you try the skill in one of them, whether it works
 or not, please [open an issue](https://github.com/liln0e/steam-sort-names/issues)
@@ -292,8 +317,8 @@ and tell me, and I'll update this table.
 ## Troubleshooting
 
 * **The AI does not use the skill.** Start a new session, or name it
-  (`/steam-sort-names` in Claude Code, `$steam-sort-names` in Codex,
-  `@steam-sort-names` in ChatGPT). Check that the file is called exactly
+  (`/steam-sort-names` in Claude Code and the Gemini app, `$steam-sort-names`
+  in Codex). Check that the file is called exactly
   `SKILL.md`.
 * **Claude.ai rejects the ZIP.** Upload the ZIP as it comes, without
   unzipping, and make sure code execution is on.

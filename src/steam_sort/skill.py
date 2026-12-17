@@ -6,18 +6,21 @@ Linux without cloning the repository.
 
 Folders follow each tool's documentation (user scope / project scope):
 
-==========  ======================  ========================
-target      user folder             project folder
-==========  ======================  ========================
-claude      ~/.claude/skills        <project>/.claude/skills
-codex       ~/.agents/skills        <project>/.agents/skills
-gemini      ~/.gemini/skills        <project>/.gemini/skills
-copilot     ~/.copilot/skills       <project>/.github/skills
-cursor      ~/.agents/skills        <project>/.agents/skills
-agents      ~/.agents/skills        <project>/.agents/skills
-==========  ======================  ========================
+===========  ======================  ========================
+target       user folder             project folder
+===========  ======================  ========================
+claude       ~/.claude/skills        <project>/.claude/skills
+codex        ~/.agents/skills        <project>/.agents/skills
+antigravity  ~/.agents/skills        <project>/.agents/skills
+opencode     ~/.agents/skills        <project>/.agents/skills
+gemini       ~/.gemini/skills        <project>/.gemini/skills
+copilot      ~/.copilot/skills       <project>/.github/skills
+cursor       ~/.agents/skills        <project>/.agents/skills
+agents       ~/.agents/skills        <project>/.agents/skills
+===========  ======================  ========================
 
-``~/.agents/skills`` is the shared folder read by Codex, Gemini CLI and Cursor.
+``~/.agents/skills`` is the shared folder read by Codex, Antigravity, OpenCode,
+Cursor and Gemini CLI. ``~/.gemini/skills`` is also read by Antigravity CLI.
 """
 
 from __future__ import annotations
@@ -32,6 +35,8 @@ SKILL_NAME = "steam-sort-names"
 USER_DIRS = {
     "claude": ".claude/skills",
     "codex": ".agents/skills",
+    "antigravity": ".agents/skills",
+    "opencode": ".agents/skills",
     "gemini": ".gemini/skills",
     "copilot": ".copilot/skills",
     "cursor": ".agents/skills",
@@ -40,6 +45,8 @@ USER_DIRS = {
 PROJECT_DIRS = {
     "claude": ".claude/skills",
     "codex": ".agents/skills",
+    "antigravity": ".agents/skills",
+    "opencode": ".agents/skills",
     "gemini": ".gemini/skills",
     "copilot": ".github/skills",
     "cursor": ".agents/skills",
@@ -127,7 +134,7 @@ def make_zip(path: str | Path) -> Path:
 
 
 def prompt_text() -> str:
-    """Single Markdown file for chat apps without skills (GPTs, Gems, Projects)."""
+    """Single Markdown file for chat apps without skills (ChatGPT Projects, any chat AI)."""
     files = skill_files()
     skill = files["SKILL.md"].decode("utf-8")
     if skill.startswith("---"):
@@ -135,6 +142,6 @@ def prompt_text() -> str:
     rules = files["references/algorithm.md"].decode("utf-8")
     note = (
         "<!-- steam-sort-names: paste this whole file into the instructions of a "
-        "Custom GPT, Gemini Gem or Project, or upload it as a knowledge file. -->\n\n"
+        "chat AI or a ChatGPT Project, or upload it as a project file. -->\n\n"
     )
     return note + skill.rstrip() + "\n\n---\n\n" + rules.rstrip() + "\n"

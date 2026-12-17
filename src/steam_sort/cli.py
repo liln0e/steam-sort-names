@@ -343,13 +343,13 @@ def main(argv=None) -> int:
     s.add_argument("--keep-articles", action="store_true", help="do not skip leading The/A")
     s.set_defaults(func=cmd_plan)
 
-    s = sub.add_parser("skill", help="install the agent skill in Claude, Codex, Gemini, Copilot, Cursor ... or export it",
+    s = sub.add_parser("skill", help="install the agent skill in Claude, Codex, Antigravity, OpenCode, Copilot, Cursor ... or export it",
                        description="install: copy the skill where an AI tool looks for it.  "
                                    "zip: package for Claude.ai / ChatGPT uploads.  "
-                                   "prompt: one Markdown file for GPTs, Gems and Projects.")
+                                   "prompt: one Markdown file for ChatGPT Projects and any chat AI.")
     s.add_argument("action", choices=["install", "uninstall", "where", "zip", "prompt"])
     s.add_argument("--for", dest="target", default="all", choices=skill.TARGETS,
-                   help="AI tool (default: all = Claude, Codex/Cursor, Gemini and Copilot folders)")
+                   help="AI tool (default: all = the Claude, shared .agents, Gemini and Copilot folders)")
     s.add_argument("--project", metavar="DIR", help="install into this project instead of your user folder")
     s.add_argument("--force", action="store_true", help="replace an existing copy (to update)")
     s.add_argument("-o", "--output", help="file to write (zip / prompt)")
