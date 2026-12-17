@@ -12,7 +12,10 @@ from .prefix import normalize_prefix
 
 
 def _read_text(path: str | None) -> str:
-    return sys.stdin.read() if path in (None, "-") else open(path, encoding="utf-8").read()
+    if path in (None, "-"):
+        return sys.stdin.read()
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
 def _read_lines(path: str | None) -> list[str]:
@@ -55,7 +58,7 @@ def cmd_make(a) -> int:
 def cmd_parse(a) -> int:
     for name in a.names:
         p = codes.parse(name)
-        kind = "main line" if p.level == 0 and p.code else ("group level %d" % p.level if p.level else "standalone")
+        kind = "main line" if p.level == 0 and p.code else (f"group level {p.level}" if p.level else "standalone")
         print(f"{name!r}: prefix={p.prefix!r} {kind}" + (f" group={p.group!r}" if p.group else "") + (f" code={p.code}" if p.code else ""))
     return 0
 
@@ -82,6 +85,9 @@ def cmd_diff(a) -> int:
 
 def cmd_plan(a) -> int:
     names = _read_lines(a.file)
+    if not names:
+        print("error: no titles given", file=sys.stderr)
+        return 1
     library = registry.load_names(a.library) if a.library else None
     p = validate.plan(names, library, ignore_articles=not a.keep_articles)
     print("Steam order:")
@@ -270,7 +276,24 @@ def cmd_wishlist(a) -> int:
     return 1
 
 
+def _level(text: str) -> int:
+    n = int(text)
+    if n < 0:
+        raise argparse.ArgumentTypeError("must be 0 or more")
+    return n
+
+
+def _safe_output() -> None:
+    # A Windows console or a redirected file may use a code page that has no
+    # room for every title (Japanese, ™ ...): print a replacement, never crash.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure:
+            reconfigure(errors="replace")
+
+
 def main(argv=None) -> int:
+    _safe_output()
     ap = argparse.ArgumentParser(prog="steam-sort", description=__doc__)
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -294,7 +317,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("make", help="build a sort name from prefix + code")
     s.add_argument("prefix")
     s.add_argument("code", nargs="?", help="e.g. 03, 02-1, 04.5, 01-0, 01-03, 10-1+2")
-    s.add_argument("--level", type=int, default=0, help="dots after the prefix (1 = sub-series, 2 = spin-offs ...)")
+    s.add_argument("--level", type=_level, default=0, help="dots after the prefix (1 = sub-series, 2 = spin-offs ...)")
     s.add_argument("--group", help="sub-series or spin-off title")
     s.add_argument("--lang", default="en")
     s.add_argument("--raw", action="store_true", help="use the prefix as given, without normalizing")
@@ -366,7 +389,12 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_wishlist)
 
     a = ap.parse_args(argv)
-    return a.func(a)
+    try:
+        return a.func(a)
+    except (OSError, ValueError) as e:
+        # Missing files, bad codes, unreadable Steam files: one clear line, no traceback.
+        print(f"error: {e}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
