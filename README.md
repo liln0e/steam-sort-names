@@ -28,7 +28,7 @@ Steam lets you give every game a hidden **sort name** (*Properties → Sort as*)
 **steam-sort-names** is a set of rules for choosing those names so that every
 saga stays together and in order, while touching as few games as possible.
 It comes as an **agent skill** that works in Claude, ChatGPT, Codex, Gemini,
-Copilot, Cursor or any chat AI, plus a small **Python CLI** for the parts that
+Antigravity, Copilot, Cursor, OpenCode or any chat AI, plus a small **Python CLI** for the parts that
 should not be left to guesswork.
 
 ## 💜 Why I made this
@@ -118,7 +118,7 @@ for in-between games, are in
 
 The skill follows the open [Agent Skills](https://agentskills.io) format, so
 the same files work everywhere. With the CLI installed, one command sets it up
-for Claude Code, Codex, Gemini CLI, Copilot and Cursor:
+for Claude Code, Codex, Antigravity, OpenCode, Copilot and Cursor:
 
 ```bash
 steam-sort skill install
@@ -128,16 +128,19 @@ steam-sort skill install
 |---|---|---|
 | <img src="https://img.shields.io/badge/Claude%20Code-d97757" alt=""> | `steam-sort skill install --for claude` | ✅ ✅ ✅ |
 | <img src="https://img.shields.io/badge/Claude.ai-d97757" alt=""> | upload [`steam-sort-names.zip`](https://github.com/liln0e/steam-sort-names/releases/latest) in *Customize → Skills* | 🌐 any browser |
-| <img src="https://img.shields.io/badge/ChatGPT-10a37f" alt=""> | upload the ZIP in *Skills*, or the prompt file in a Custom GPT | 🌐 any browser |
+| <img src="https://img.shields.io/badge/ChatGPT-10a37f" alt=""> | the prompt file in a Project (any plan), or the ZIP in *Skills* (business plans) | 🌐 any browser |
 | <img src="https://img.shields.io/badge/OpenAI%20Codex-10a37f" alt=""> | `steam-sort skill install --for codex` | ✅ ✅ ✅ |
-| <img src="https://img.shields.io/badge/Gemini%20CLI-4285f4" alt=""> | `steam-sort skill install --for gemini` | ✅ ✅ ✅ |
-| <img src="https://img.shields.io/badge/Gemini%20app-4285f4" alt=""> | a Gem with [`steam-sort-names-prompt.md`](https://github.com/liln0e/steam-sort-names/releases/latest) | 🌐 any browser |
+| <img src="https://img.shields.io/badge/Antigravity-4285f4" alt=""> | `steam-sort skill install --for antigravity` (replaced Gemini CLI) | ✅ ✅ ✅ |
+| <img src="https://img.shields.io/badge/Gemini%20app-4285f4" alt=""> | upload [`steam-sort-names.zip`](https://github.com/liln0e/steam-sort-names/releases/latest) in *Customize → Skills* | 🌐 any browser |
 | <img src="https://img.shields.io/badge/GitHub%20Copilot-6e40c9" alt=""> | `steam-sort skill install --for copilot` | ✅ ✅ ✅ |
 | <img src="https://img.shields.io/badge/Cursor-555555" alt=""> | `steam-sort skill install --for cursor` | ✅ ✅ ✅ |
+| <img src="https://img.shields.io/badge/OpenCode-555555" alt=""> | `steam-sort skill install --for opencode` (open source, local models) | ✅ ✅ ✅ |
 | <img src="https://img.shields.io/badge/any%20other%20AI-9d4edd" alt=""> | paste the prompt file into its instructions | 🌐 |
 
 **Step-by-step instructions for every AI and system:
-[docs/install.md](docs/install.md).** The CLI is tested on Windows, macOS and
+[docs/install.md](docs/install.md).** No paid AI? There are free plans, a
+fully local open-source setup and a by-hand method:
+[Use it for free, or by hand](docs/free-and-manual.md). The CLI is tested on Windows, macOS and
 Linux. The skill follows each tool's official docs, but I haven't tried it
 inside every AI yet: [here's exactly what has been tested](docs/install.md#what-has-been-tested).
 
