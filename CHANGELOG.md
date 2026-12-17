@@ -6,6 +6,12 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-17
+
+### Changed
+
+- New default order for the themed categories at the end of the library: `Zx Adult.`, `Zy Achievements.`, `Zz Software.` (before: `Zx Achievements.`, `Zy Software.`, `Zz Adult.`). The skill, the rules, the prompt, the examples and the README use it. A registry that already uses other prefixes still wins, so existing names don't change unless you rename them.
+
 ### Fixed
 
 - `steam apply`, `steam verify` and `steam info` read Steam's app cache again. Since December 2026 the client keeps it in 256 files (`appcache/appinfo/appinfo_00.vdf` to `appinfo_ff.vdf`, format 42) instead of `appinfo.vdf`, so games newer than the library list, and software that only appears as a licence, were skipped. Both layouts are read, and a damaged file is skipped instead of hiding the whole cache.
@@ -121,7 +127,8 @@ First version (not published as a GitHub release).
 - The `steam-sort` CLI: `sort`, `compare`, `prefix`, `make`, `parse`, `check`, `diff` and `plan`, Python 3.10+ with no dependencies.
 - A case study and example files.
 
-[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/liln0e/steam-sort-names/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/liln0e/steam-sort-names/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/liln0e/steam-sort-names/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/liln0e/steam-sort-names/compare/v0.3.0...v0.3.1
