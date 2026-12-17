@@ -99,7 +99,7 @@ exactly the one you want:
 | `NN-MM`, `NN-1+2` | one store entry that holds several games | `Crash Bandicoot 01-03` |
 | `Prefix. Series NN` | sub-series (one dot) | `Resident Evil. Revelations 01` |
 | `Prefix.. Title` | spin-offs (one more dot per lower group) | `Resident Evil.. Resistance` |
-| `Zx` / `Zy` / `Zz` | themed shelves at the end (achievement art, software, adult) | `Zy Software. Wallpaper Engine` |
+| `Zx` / `Zy` / `Zz` | themed shelves at the end (adult, achievement art, software) | `Zz Software. Wallpaper Engine` |
 
 Three ideas keep it stable:
 
