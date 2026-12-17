@@ -6,6 +6,25 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A release workflow: pushing a `v*` tag builds the package, the skill ZIP and the prompt file and attaches them to the GitHub release, with the notes taken from this changelog.
+- Package metadata for PyPI: keywords, classifiers and links to the docs, the changelog and the issues.
+
+### Changed
+
+- CI uses `actions/checkout@v6` and `actions/setup-python@v6`, tests Python 3.10 and 3.14, and runs with read-only permissions.
+- Ruff also checks pyupgrade, comprehension, misc and pylint-error rules.
+
+### Fixed
+
+- A missing file, a bad code in `make` or an unreadable Steam file print one `error:` line and exit with 1 instead of a Python traceback.
+- Printing titles such as *東方* or *™* on a console or redirected output with a narrow code page (common on Windows) no longer crashes; unprintable characters show as `?`.
+- `plan` with an empty list (and `--library`) no longer crashes.
+- `make --level` refuses negative levels.
+- `wishlist check --steamid` refuses anything that is not a number before building the API address.
+- Files read by the CLI are always closed.
+
 ## [0.3.1] - 2026-12-14
 
 ### Added
