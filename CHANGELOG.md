@@ -6,6 +6,10 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `steam apply`, `steam verify` and `steam info` read Steam's app cache again. Since December 2026 the client keeps it in 256 files (`appcache/appinfo/appinfo_00.vdf` to `appinfo_ff.vdf`, format 42) instead of `appinfo.vdf`, so games newer than the library list, and software that only appears as a licence, were skipped. Both layouts are read, and a damaged file is skipped instead of hiding the whole cache.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
