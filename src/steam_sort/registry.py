@@ -60,7 +60,7 @@ def names_from_text(text: str) -> list[str]:
     names = []
     for line in text.splitlines():
         line = line.strip()
-        if not line or line.startswith("#") or line.startswith("```"):
+        if not line or line.startswith(("#", "```")):
             continue
         line = line.lstrip("-* ").strip()
         # "Title: https://store.steampowered.com/app/123" -> "Title"
