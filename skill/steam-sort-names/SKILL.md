@@ -29,7 +29,9 @@ ask for confirmation.
 
 1. Read every input file completely.
 2. Step 0: copy registry lines; route themed categories (`Zx Achievements.`,
-   `Zy Software.`, `Zz Adult.`).
+   `Zy Software.`, `Zz Adult.` by default, but if the registry already uses
+   other prefixes for them, use those). To check the adult notice of a game
+   in the user's Steam, run `steam-sort steam info "<title>"`.
 3. Step 1: group by franchise and choose the prefix. Normalize it with
    `steam-sort prefix "<title>"` when the CLI is available.
 4. Step 2: give each entry its slot (pillar `NN`, version `NN-k`, demo `NN-0`,
@@ -68,6 +70,14 @@ game has (*Vengeance* also finds *Revengeance*). A game at position 0 is shown
 last and ignores being typed into the last place: put it at some position,
 then move the right game onto that position. Finish with `steam-sort wishlist
 check`.
+
+## Games newer than the lists
+
+If the user says they have new games, the lists may not have them yet. With
+the CLI on the user's computer, `steam-sort steam info "<title or app id>"`
+reads Steam's own cache (type, release date, mature-content notice, current
+sort name), and `steam apply` finds licensed games that are missing from the
+library list. Tell the user to add the new games to their list afterwards.
 
 ## Pitfalls seen in practice
 
