@@ -23,7 +23,8 @@ def test_destinations(tmp_path):
         ".gemini/skills/steam-sort-names",
         ".copilot/skills/steam-sort-names",
     ]
-    assert skill.destinations("cursor", home=tmp_path) == skill.destinations("codex", home=tmp_path)
+    for shared in ("cursor", "antigravity", "opencode"):
+        assert skill.destinations(shared, home=tmp_path) == skill.destinations("codex", home=tmp_path)
     p = skill.destinations("copilot", project=tmp_path)[0]
     assert p.relative_to(tmp_path).as_posix() == ".github/skills/steam-sort-names"
     with pytest.raises(ValueError):

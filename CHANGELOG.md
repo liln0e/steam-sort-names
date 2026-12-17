@@ -6,6 +6,15 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- [Use it for free, or by hand](docs/free-and-manual.md): the free ways to run the skill (Claude.ai Free, the Gemini app, ChatGPT Projects, Antigravity CLI, a local open-source setup with Ollama and OpenCode or Codex, any chat AI) and how to sort a saga by hand with the CLI.
+- `steam-sort skill install --for antigravity` and `--for opencode` (both use the shared `.agents/skills` folder, which the default install already covers).
+
+### Changed
+
+- The install guide and the README follow the tools as they are now: Antigravity replaced Gemini CLI, the Gemini app takes the skill ZIP (skills replaced Gems), and ChatGPT uses a Project on personal plans (Skills are for business plans and new Custom GPTs can't be created).
+
 ## [0.3.2] - 2026-12-17
 
 ### Added
