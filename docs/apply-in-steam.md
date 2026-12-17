@@ -61,17 +61,35 @@ app ids and start Steam. That's what `steam-sort steam apply` does.
 
 * **Your names**: the `sort name -> real name` lines from the skill, or your
   registry. Put them in a text or Markdown file.
-* **The app id of each game.** The CLI finds it in three ways:
+* **The app id of each game.** The CLI finds it in four ways:
   * from a **library list with store links**, one game per line:
     `Half-Life 2: https://store.steampowered.com/app/220`. Your AI can make
     it from your library if it has the links, or you can copy them from the
     store pages;
   * from the name itself, written as `Half Life 02 -> Half-Life 2 (app 220)`;
   * from Steam: a game that already has exactly that sort name is found
-    automatically.
+    automatically;
+  * from Steam's own cache (`appcache/appinfo.vdf` and `packageinfo.vdf`), for
+    a game you got after making the library list. Only games that one of your
+    licences grants are used, and the dry run lists them under *found … only
+    in Steam's own cache*, so you can check them.
 
   Games it can't find (for example, wishlist games you don't own yet) are
   listed as *skipped* and left alone.
+
+To see what Steam knows about one game, including whether its store page
+carries the *Adult Only Sexual Content* notice (handy for an adult category),
+ask for it by name or app id:
+
+```text
+$ steam-sort steam info "Half-Life 2"
+Half-Life 2 (app 220)
+  type      game
+  released  2004-11-16
+  licence   yes (a known package grants it)
+  mature    Frequent Violence or Gore, General Mature Content
+  sort name Half Life 02
+```
 
 ## 1. Start from zero
 
