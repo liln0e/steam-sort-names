@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import os
 import sys
+import time
 
-from . import __version__, codes, registry, skill, steam, validate, wishlist
+from . import __version__, appcache, codes, registry, skill, steam, validate, wishlist
 from .order import compare, display_key, sort_key
 from .prefix import normalize_prefix
 
@@ -148,6 +151,40 @@ def _show_plan(plan, real) -> None:
     print(f"{len(plan.set)} to set, {len(plan.clear)} to clear, {plan.same} already right")
 
 
+def _cache(cs):
+    """Steam's app cache next to ``cs``, or None (with a note) if it cannot be read."""
+    try:
+        return appcache.load(appcache.steam_folder(cs))
+    except (OSError, ValueError, IndexError) as e:
+        print(f"note     could not read Steam's app cache ({e}); only the library list is used")
+        return None
+
+
+def _info(a, cs) -> int:
+    if not a.file:
+        print("error: give a game name or app id", file=sys.stderr)
+        return 1
+    cache = _cache(cs)
+    found = cache.find(a.file) if cache else []
+    if not found:
+        print(f"'{a.file}' is not in Steam's app cache (open its store page or library entry once in Steam)")
+        return 1
+    licensed = cache.licensed()
+    names = steam.Store.load(cs).names()
+    for app in found:
+        when = time.strftime("%Y-%m-%d", time.gmtime(app.released)) if app.released else "unknown"
+        mature = ", ".join(appcache.DESCRIPTORS.get(d, f"descriptor {d}") for d in app.descriptors) or "none"
+        print(f"{app.name} (app {app.app})")
+        print(f"  type      {app.type or 'unknown'}")
+        print(f"  released  {when}")
+        print(f"  licence   {'yes (a known package grants it)' if app.app in licensed else 'no known package'}")
+        print(f"  mature    {mature}")
+        if app.adult:
+            print("  adult     yes: Steam marks it Adult Only Sexual Content")
+        print(f"  sort name {names.get(app.app, '(none)')}")
+    return 0
+
+
 def cmd_steam(a) -> int:
     try:
         cs = _cloudstorage(a)
@@ -161,11 +198,14 @@ def cmd_steam(a) -> int:
         print(f"account  {steam.account_id(cs)}  (SteamID64 {steam.steamid64(steam.account_id(cs))})")
         print(f"names    {len(names)} active, {store.deleted()} removed")
         q = steam.pending(cs)
+        version = steam.namespace_version(cs)
         print(f"upload   {'nothing pending' if not q else f'{len(q)} change(s) waiting for Steam to start'}"
-              f" (version {steam.namespace_version(cs)})")
+              + (f" (version {version})" if version else ""))
         running = steam.steam_running()
         print(f"steam    {'running' if running else 'closed' if running is False else 'unknown'}")
         return 0
+    if a.action == "info":
+        return _info(a, cs)
     if a.action == "export":
         lines = [f"{sa} -> app {k}" for k, sa in sorted(names.items(), key=lambda kv: sort_key(kv[1]))]
         text = "# Sort names currently in Steam (sort name -> app id)\n" + "".join(line + "\n" for line in lines)
@@ -185,7 +225,13 @@ def cmd_steam(a) -> int:
             print("error: give the 'sort name -> real name' file", file=sys.stderr)
             return 1
         lib = _read_text(a.library) if a.library else None
-        res = steam.resolve(registry.parse_text(_read_text(a.file)), lib, names)
+        cache = _cache(cs)
+        res = steam.resolve(registry.parse_text(_read_text(a.file)), lib, names,
+                            cache.owned_ids() if cache else None)
+        if res.cached:
+            print(f"found    {len(res.cached)} game(s) only in Steam's own cache (newer than the library list?):")
+            for m, app in res.cached:
+                print(f"           line {m.line}: {m.real_name} (app {app})")
         if res.skipped:
             print(f"skipped  {len(res.skipped)} game(s) not found in the library list or in Steam "
                   "(not owned yet?):")
@@ -209,7 +255,8 @@ def cmd_steam(a) -> int:
             print(f"Names are right, but {len(q)} change(s) are still waiting to upload: "
                   "start Steam and wait a minute")
             return 1
-        print(f"OK: {len(res.wanted)} sort names in Steam, all uploaded (version {steam.namespace_version(cs)})")
+        version = steam.namespace_version(cs)
+        print(f"OK: {len(res.wanted)} sort names in Steam, all uploaded" + (f" (version {version})" if version else ""))
         return 0
 
     plan = steam.make_plan(store, res.wanted, clear_others)
@@ -359,11 +406,13 @@ def main(argv=None) -> int:
                        description="Work with the sort names stored in Steam's own files. "
                                    "Only 'apply --write' and 'clear --write' change anything, and they "
                                    "make a backup first. See docs/apply-in-steam.md.")
-    s.add_argument("action", choices=["where", "export", "apply", "clear", "verify"],
+    s.add_argument("action", choices=["where", "export", "info", "apply", "clear", "verify"],
                    help="where: show the file and its state; export: list current names; "
+                        "info: what Steam's cache knows about a game (type, release, mature content); "
                         "apply: set the names from a file; clear: remove every sort name; "
                         "verify: check Steam has exactly the names of a file")
-    s.add_argument("file", nargs="?", help="'sort name -> real name' file (apply, verify)")
+    s.add_argument("file", nargs="?", help="'sort name -> real name' file (apply, verify); "
+                                           "game name or app id (info)")
     s.add_argument("--library", help="list with store links ('Title: https://store.steampowered.com/app/N') "
                                      "to find each game's app id")
     s.add_argument("--clean", action="store_true",
@@ -391,6 +440,12 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         return a.func(a)
+    except BrokenPipeError:
+        # Output piped into 'head' or similar, which stopped reading: not an error.
+        # Point stdout at the null device so Python's final flush does not fail too.
+        with contextlib.suppress(OSError, ValueError):
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
     except (OSError, ValueError) as e:
         # Missing files, bad codes, unreadable Steam files: one clear line, no traceback.
         print(f"error: {e}", file=sys.stderr)

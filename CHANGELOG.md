@@ -10,10 +10,18 @@ All notable changes to this project. The format follows
 
 - [Use it for free, or by hand](docs/free-and-manual.md): the free ways to run the skill (Claude.ai Free, the Gemini app, ChatGPT Projects, Antigravity CLI, a local open-source setup with Ollama and OpenCode or Codex, any chat AI) and how to sort a saga by hand with the CLI.
 - `steam-sort skill install --for antigravity` and `--for opencode` (both use the shared `.agents/skills` folder, which the default install already covers).
+- `steam apply` and `steam verify` also find games in Steam's own cache (`appcache/appinfo.vdf` and `packageinfo.vdf`), so a game bought after the library list was made gets its name without editing the list. Only games that a known licence grants are used, and they are listed in the output.
+- `steam info "<title or app id>"` shows what Steam's cache knows about a game: type, release date, licence, mature-content notices (such as *Adult Only Sexual Content*) and its current sort name.
 
 ### Changed
 
 - The install guide and the README follow the tools as they are now: Antigravity replaced Gemini CLI, the Gemini app takes the skill ZIP (skills replaced Gems), and ChatGPT uses a Project on personal plans (Skills are for business plans and new Custom GPTs can't be created).
+- The skill reuses the registry's prefixes for the themed categories when they differ from the defaults, and says how to handle games newer than the lists.
+
+### Fixed
+
+- `steam verify` and `steam where` no longer print `(version None)` when Steam has not written a namespace version yet.
+- Piping the output into a command that stops reading early (such as `head`) no longer prints `error: [Errno 32] Broken pipe`.
 
 ## [0.3.2] - 2026-12-17
 

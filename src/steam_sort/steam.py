@@ -309,15 +309,19 @@ class Resolved:
     real: dict = field(default_factory=dict)     # app id -> real name
     errors: list = field(default_factory=list)
     skipped: list = field(default_factory=list)  # games not found: not owned yet
+    cached: list = field(default_factory=list)   # (mapping, app id) found only in Steam's app cache
 
 
-def resolve(mappings, library_text: str | None, current: dict[str, str] | None = None) -> Resolved:
+def resolve(mappings, library_text: str | None, current: dict[str, str] | None = None,
+            cached: dict[str, list[str]] | None = None) -> Resolved:
     """Turn ``sort name -> real name`` lines into app ids.
 
     The app id comes from, in this order: the real name itself (``Title (app 123)``
-    or ``app 123``), the library list (lines with store links), or the game that
-    already has exactly that sort name in Steam. Games found nowhere are
-    ``skipped`` (a registry also lists wishlist games you don't own yet).
+    or ``app 123``), the library list (lines with store links), the game that
+    already has exactly that sort name in Steam, or ``cached``: licensed apps
+    from Steam's own cache (see ``appcache``), for games newer than the list.
+    Games found nowhere are ``skipped`` (a registry also lists wishlist games
+    you don't own yet).
     """
     ids = store_ids(library_text or "")
     by_sort: dict[str, list[str]] = {}
@@ -332,6 +336,10 @@ def resolve(mappings, library_text: str | None, current: dict[str, str] | None =
             found = ids.get(registry.match_key(m.real_name), [])
             if not found and len(by_sort.get(m.sort_name, [])) == 1:
                 found = by_sort[m.sort_name]
+            if not found and cached:
+                found = cached.get(registry.match_key(m.real_name), [])
+                if len(found) == 1:
+                    r.cached.append((m, found[0]))
             if len(found) > 1:
                 r.errors.append(f"line {m.line}: '{m.real_name}' matches several apps ({', '.join(found)}); "
                                 f"write it as '{m.real_name} (app N)'")
