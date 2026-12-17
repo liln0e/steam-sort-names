@@ -64,6 +64,9 @@ def target_order(wishlist_text: str, mappings) -> list[Entry]:
 
 def fetch(steamid: str, timeout: int = 30) -> dict[str, int]:
     """App id -> position, from the public API (the wishlist must be public)."""
+    steamid = str(steamid).strip()
+    if not steamid.isdigit():
+        raise ValueError(f"not a SteamID64: {steamid!r} (17 digits, e.g. 7656119...)")
     req = urllib.request.Request(API.format(steamid), headers={"User-Agent": "steam-sort"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return positions(json.load(r))
