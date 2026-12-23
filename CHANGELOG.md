@@ -6,6 +6,8 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
 ### Added
 
 - `plan --no-main-line` for a brand without a main line: it only checks that the games stay together, so a `:` between two of them no longer forces a rename.
@@ -136,7 +138,8 @@ First version (not published as a GitHub release).
 - The `steam-sort` CLI: `sort`, `compare`, `prefix`, `make`, `parse`, `check`, `diff` and `plan`, Python 3.10+ with no dependencies.
 - A case study and example files.
 
-[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/liln0e/steam-sort-names/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/liln0e/steam-sort-names/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/liln0e/steam-sort-names/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/liln0e/steam-sort-names/compare/v0.3.1...v0.3.2
