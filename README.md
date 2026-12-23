@@ -176,7 +176,7 @@ commands use it to verify their answer:
 | `prefix TITLE [--lang es]` | franchise title to prefix (`Half-Life` → `Half Life`, `&` → and / y / et) |
 | `make PREFIX [CODE] [--level N --group T]` | build a sort name and validate its code |
 | `parse NAME…` | explain the parts of a sort name |
-| `plan [file] [--library L]` | can this saga keep its official names? (exit code 0 = yes) |
+| `plan [file] [--library L] [--no-main-line]` | can this saga keep its official names? (exit code 0 = yes; `--no-main-line` for a brand whose games only need to stay together) |
 | `check FILE [--library L]` | duplicates, prefix spelling, code clashes, sagas split by other games |
 | `diff REGISTRY PROPOSAL` | where a proposal disagrees with the registry |
 | `steam where / export / info / apply / clear / verify` | read and write the sort names in Steam's own files; `info` shows what Steam knows about a game ([guide](docs/apply-in-steam.md)) |
