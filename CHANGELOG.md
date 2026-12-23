@@ -6,6 +6,15 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `plan --no-main-line` for a brand without a main line: it only checks that the games stay together, so a `:` between two of them no longer forces a rename.
+- Rules for cases they left open: a brand that Steam already keeps together, a pack with extras, a lone demo, lettered titles in a numbered themed series, versions on sale that are not in the lists, library lists that are not in Steam's order, and names that depend on the account.
+
+### Fixed
+
+- `check` accepts a pack next to the games it contains (`Saga 01`, `Saga 01-03`, `Saga 02`). It reported the pack as a clash with the first game.
+
 ## [0.5.0] - 2026-12-17
 
 ### Changed
