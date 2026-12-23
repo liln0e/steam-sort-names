@@ -40,7 +40,8 @@ ask for confirmation.
 5. Step 3: decide if the saga can keep its official names:
    `steam-sort plan saga.txt --library library.txt` (exit code 0 = keep).
    Without the CLI, apply the reliability rule by hand: an order decided by any
-   symbol other than space, hyphen or dot is not reliable.
+   symbol other than space, hyphen or dot is not reliable. For a brand without a
+   main line add `--no-main-line`: only staying together counts.
 6. Step 4: verify. Write the proposal as `sort name -> real name` lines and run
    `steam-sort check proposal.txt --library library.txt` and
    `steam-sort diff registry.md proposal.txt`. Fix every error before answering.
@@ -87,6 +88,10 @@ library list. Tell the user to add the new games to their list afterwards.
   rename the saga.
 * An unrelated title can land between the main line and the spin-offs
   (`Metro 03`, `Metro Exodus Something`, `Metro. Spin`): check with `--library`.
+* A list that files *The ...* titles under T is not in Steam's order. Sort it with
+  `steam-sort sort --official` before judging any saga.
+* Names belong to one account: another library can give the same game another
+  code. Never reuse someone else's registry.
 * Keep the prefix identical: `Half Life` and `Half-Life` are two sagas to Steam.
 * Count everything: received = renamed + unchanged + skipped. A missing game is
   the most common silent error.
