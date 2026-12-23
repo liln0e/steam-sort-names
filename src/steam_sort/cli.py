@@ -92,7 +92,8 @@ def cmd_plan(a) -> int:
         print("error: no titles given", file=sys.stderr)
         return 1
     library = registry.load_names(a.library) if a.library else None
-    p = validate.plan(names, library, ignore_articles=not a.keep_articles)
+    p = validate.plan(names, library, ignore_articles=not a.keep_articles,
+                      main_line=not a.no_main_line)
     print("Steam order:")
     for n in p.steam_order:
         print(f"  {n}")
@@ -388,6 +389,8 @@ def main(argv=None) -> int:
     s.add_argument("file", nargs="?", help="official titles in intended order (stdin if omitted)")
     s.add_argument("--library", help="optional list of every title in the library")
     s.add_argument("--keep-articles", action="store_true", help="do not skip leading The/A")
+    s.add_argument("--no-main-line", action="store_true",
+                   help="a brand without a main line: only check that its games stay together, in any order")
     s.set_defaults(func=cmd_plan)
 
     s = sub.add_parser("skill", help="install the agent skill in Claude, Codex, Antigravity, OpenCode, Copilot, Cursor ... or export it",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import os
 import re
 from collections import defaultdict
 from dataclasses import dataclass
@@ -83,8 +84,10 @@ def check(mappings: list[Mapping], library: list[str] | None = None) -> list[Iss
             p = parsed[m]
             if p.level == 0 and p.code:
                 slots[p.code.slot].append(p.code)
-        for cs in slots.values():
-            bare = [c for c in cs if c.sub is None and c.range_end is None]
+        for group in slots.values():
+            # A pack (01-03) may sit next to the games it contains.
+            cs = [c for c in group if c.range_end is None]
+            bare = [c for c in cs if c.sub is None]
             if bare and len(cs) > 1:
                 issues.append(Issue("error", f"{prefix}: {bare[0]} has no suffix but shares its pillar with " + ", ".join(str(c) for c in cs if c is not bare[0]) + "; number them -1, -2 ..."))
             if any(c.sub == 0 for c in cs) and bare:
@@ -127,11 +130,15 @@ class Plan:
         return self.in_order and not self.unreliable and not self.intruders
 
 
-def plan(intended: list[str], library: list[str] | None = None, ignore_articles: bool = True) -> Plan:
+def plan(intended: list[str], library: list[str] | None = None, ignore_articles: bool = True,
+         main_line: bool = True) -> Plan:
     """Step 3 of the algorithm: can a saga keep its official names?
 
     ``intended`` is the saga in the order it should appear (main line in
     order, versions by release, demos before their game, tools after).
+
+    With ``main_line=False`` (a brand whose games have no order of their own)
+    only staying together matters, so the order inside the group is not judged.
     """
     def key(n):
         return display_key(n, ignore_articles)
@@ -139,6 +146,8 @@ def plan(intended: list[str], library: list[str] | None = None, ignore_articles:
     if not intended:
         return Plan([], [], True, [])
     steam = sorted(intended, key=key)
+    if not main_line:
+        return _plan_together(steam, library or [], ignore_articles)
     unreliable = []
     for a, b in itertools.pairwise(steam):
         c = compare(_strip(a, ignore_articles), _strip(b, ignore_articles))
@@ -150,6 +159,29 @@ def plan(intended: list[str], library: list[str] | None = None, ignore_articles:
         lo, hi = key(steam[0]), key(steam[-1])
         intruders = [n for n in library if match_key(n) not in own and lo < key(n) < hi]
     return Plan(steam, unreliable, steam == list(intended), intruders)
+
+
+def _plan_together(steam: list[str], library: list[str], ignore_articles: bool) -> Plan:
+    """Can another title land between the first and the last game of a brand?"""
+    own = {match_key(n) for n in steam}
+    names = [_strip(n, ignore_articles) for n in steam]
+    shared = os.path.commonprefix([n.casefold() for n in names])
+    lo, hi = display_key(steam[0], ignore_articles), display_key(steam[-1], ignore_articles)
+    unreliable, intruders = [], []
+    for n in library:
+        other = _strip(n, ignore_articles)
+        # Without the shared beginning, a title sorts before or after them all.
+        if match_key(n) in own or not other.casefold().startswith(shared):
+            continue
+        if lo < display_key(n, ignore_articles) < hi:
+            intruders.append(n)
+            continue
+        for title, name in zip(steam, names, strict=True):
+            c = compare(name, other)
+            if not c.reliable:
+                unreliable.append((title, n, c.reason))
+                break
+    return Plan(steam, unreliable, True, intruders)
 
 
 def _strip(name: str, ignore_articles: bool) -> str:
