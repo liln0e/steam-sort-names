@@ -49,6 +49,10 @@ no `-1`, except for official numbering and the registry. Number the whole saga
 and output only the user's games; never compact: missing entries leave their
 numbers free. Anything unverified goes to *Doubts* as "unverified".
 
+Because delisted games and saga membership depend on the lists, the same game can
+get a different name in another account. Work out each account from its own lists
+and registry; never copy names from one to another.
+
 ## Algorithm
 
 **Step 0.** If the game is in the registry, copy its line and jump to step 4. If
@@ -74,7 +78,8 @@ game of a brand belongs to one series, that series: *Batman Arkham*), with:
 
 **Step 2. Position of each entry**, first test that applies:
 
-1. standalone (only game of the saga in the lists): official name;
+1. standalone (only entry of the saga in the lists, even if it is a demo or a
+   tool): official name;
 2. one Steam entry with several games: pack / compilation;
 3. version, expansion, bridge, demo or tool of another game: that game's slot;
 4. pillar (shared if it forms an arc);
@@ -84,11 +89,13 @@ game of a brand belongs to one series, that series: *Batman Arkham*), with:
 
 **Step 3. Rename or not?** Sort the official names of the saga's games in the
 user's lists as Steam would (Steam skips a leading *The* / *A* on official
-names, with rare exceptions; use the real library order when available). That
-order is *reliable* if it is decided by letters, digits, space, hyphen or dot,
-or if one name is a prefix of the other. It is **not** reliable when the first
-differing character of either name is another symbol (`: ! ™ ® &` or
-parentheses; *Fallout 4* vs *Fallout: New Vegas*).
+names, with rare exceptions; use the real library order when available, but not
+if the list files *The ...* titles under T: another tool sorted it, so use
+`steam-sort sort --official`). That order is *reliable* if it is decided by
+letters, digits, space, hyphen or dot, or if one name is a prefix of the other.
+It is **not** reliable when the first differing character of either name is
+another symbol (`: ! ™ ® &` or parentheses; *Fallout 4* vs *Fallout: New
+Vegas*).
 
 If it is reliable **and** matches step 2 (saga together, main line in order,
 versions by release, demos before their game, tools after; sub-series and
@@ -106,7 +113,8 @@ order is the intended one.
 
 **Pillar (`NN`, two digits).** Has the next official number, or the franchise
 presents it as the main continuation of its line. No suffix if it is the only
-entry of the pillar and there is no `-0`.
+entry of the pillar in the PC universe (not just in the lists) and there is no
+`-0`: a remaster on sale that the user does not own still makes the original `-1`.
 
 **Official numbering.** Roman and Arabic numerals become two digits (VII = 07);
 an official suffix such as X-2 hangs from its pillar. A game without a number
@@ -143,9 +151,11 @@ its pillar, or `.5` if it is a full game that passes the test.
 
 **Bridges and demos (`NN-0`; several: `-0a`, `-0b`; the main game becomes
 `-1`).** Prologue or bridge: short game that introduces or links an entry.
-Demo, beta or playtest of a specific game: `-0` even if it came out later and
-even if that game is not in the lists (its `-1` stays reserved). Also for
-standalone games (`Survived By 01-0` beta, `Survived By 01-1` game).
+Demo, beta or playtest of a specific game: `-0` even if it came out later and,
+when other games of the saga are in the lists, even if that game is not (its
+`-1` stays reserved). Also for a single game with its demo (`Survived By 01-0`
+beta, `Survived By 01-1` game). A demo that is the only entry of its saga keeps
+its official name.
 
 **Sub-series (`Saga. Series NN`).** Own series with two or more games in the PC
 universe and its own brand or numbering. Uses the series' official numbering,
@@ -166,17 +176,19 @@ spin-off gets one dot (`Devil May Cry. DmC`); with sub-series these get one
 
 **Brand without a main line** (licences with very different genres or studios):
 no pillars; brand prefix, series of two or more games as sub-series, the rest as
-spin-offs. A licence whose games do not share the brand name in the title
-(Tolkien: LEGO, Middle-earth, LOTRO) is not a brand: each game or series goes
-on its own.
+spin-offs. If the official names already keep the brand together, with each tool
+after its game, rename nothing (`steam-sort plan --no-main-line`). A licence
+whose games do not share the brand name in the title (Tolkien: LEGO,
+Middle-earth, LOTRO) is not a brand: each game or series goes on its own.
 
 **Packs and compilations.** A `/bundle/` or `/sub/` link is a pack, not an
 entry: work with the apps it contains. A Steam entry with several games is
-numbered as one entry: consecutive pillars with clean numbering → `NN-MM`
-(`Crash Bandicoot 01-03`); two or three specific games that are not a range →
-joined codes (`Final Fantasy 10-1+2`); a mix of games, spin-offs and films with
-no usable numbering → one block per main-line entry, `01`, `02` … by release
-(model: Kingdom Hearts).
+numbered as one entry: consecutive pillars with clean numbering, not counting
+extras such as films or bonus episodes → `NN-MM` (`Crash Bandicoot 01-03`),
+which can sit next to the same games owned separately (`01`, `01-03`, `02`,
+`03`); two or three specific games that are not a range → joined codes (`Final
+Fantasy 10-1+2`); a mix of games, spin-offs and films with no usable numbering →
+one block per main-line entry, `01`, `02` … by release (model: Kingdom Hearts).
 
 ## Themed categories
 
@@ -197,8 +209,9 @@ other prefixes for these categories, those win):
 
 Format: `Zx Adult. Name` for a single game; `Zx Adult. Series NN` for a series
 (two or more games on PC with the same base title; official episode number, or
-release order). A concrete hint that cannot be verified goes to *Doubts*
-without moving the game; an odd title is not a hint.
+release order). In a series with official numbers, a title with a letter or word
+instead of a number keeps it (`Series 08`, `Series S`). A concrete hint that
+cannot be verified goes to *Doubts* without moving the game; an odd title is not a hint.
 
 ## Output
 

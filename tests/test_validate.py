@@ -70,3 +70,33 @@ def test_sort_command_ignores_comments(tmp_path, capsys):
     f.write_text("# comment\nFallout 4\nThe Forest\nFallout\n", encoding="utf-8")
     assert main(["sort", "--official", str(f)]) == 0
     assert capsys.readouterr().out.split("\n")[:3] == ["Fallout", "Fallout 4", "The Forest"]
+
+
+def test_pack_next_to_its_games():
+    assert issues("A 01 -> A\nA 01-03 -> A Collection\nA 02 -> A 2\nA 03 -> A 3") == []
+    out = issues("A 01 -> A\nA 01-03 -> A Collection\nA 01-2 -> A Remastered")
+    assert len(out) == 1 and "01-2" in out[0] and "01-03" not in out[0]
+
+
+BRAND = ["The Brand Online", "The Brand: War"]
+
+
+def test_brand_without_main_line_only_needs_to_stay_together():
+    assert not validate.plan(BRAND, BRAND).keep_official
+    p = validate.plan(BRAND, [*BRAND, "Brave", "Bran:d", "Zoo"], main_line=False)
+    assert p.keep_official and p.steam_order == BRAND
+
+
+def test_brand_without_main_line_split_by_another_game():
+    p = validate.plan(["Brand A", "Brand C"], ["Brand B"], main_line=False)
+    assert p.intruders == ["Brand B"] and not p.keep_official
+    p = validate.plan(BRAND, ["Brand; Party"], main_line=False)
+    assert p.unreliable and not p.keep_official
+
+
+def test_plan_no_main_line_option(tmp_path):
+    from steam_sort.cli import main
+    f = tmp_path / "brand.txt"
+    f.write_text("\n".join(BRAND), encoding="utf-8")
+    assert main(["plan", str(f)]) == 3
+    assert main(["plan", str(f), "--no-main-line"]) == 0
