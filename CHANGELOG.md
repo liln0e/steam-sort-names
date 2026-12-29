@@ -16,6 +16,8 @@ Found by running the tool on about 254,000 Steam titles: the public list of game
 - A saga with more neighbours than games can start its main line with a dot (`Room. 01`, `Room.. VR`): `parse` and `check` understand it, and `check` suggests it.
 - Rules found by naming a simulated library of 230,869 entries: two sagas with the same name, numbers in words, seasons with two years, lone figures (*Fallout 76*), spin-offs with a demo, versions dated before their original, and what to do with a game without a number when nothing proves its place.
 - `check` warns about a three-digit number in a saga (`Saga 100` sorts before `Saga 11`).
+- Rules found by reading that library saga by saga: entries that hide from a search by title, the first game without a number, quantities and lone X or V that are not a position, demos that follow their game into sub-series and spin-offs, sub-series where only the second game has a number, and press and language builds.
+- Rules found by checking the names against a real registry: AppIDs that are not an entry of their own, short prefixes shared by other sagas, first release instead of store date, numbers in words that are the title (*It Takes Two*), how far to trim a subtitle, and which facts have to be looked up because the titles do not tell them.
 
 ### Changed
 
@@ -26,6 +28,7 @@ Found by running the tool on about 254,000 Steam titles: the public list of game
 - Lists: titles that start with `#` or `-` (`#KILLALLZOMBIES`, `-KLAUS-`) were dropped or cut. A comment or a bullet now needs a space after its sign.
 - Lists: an invisible line separator (U+2028) inside a title no longer cuts it in two.
 - `check` reports a repeated slot inside a sub-series (`Saga. Series 01` next to `Saga. Series 01-1`), not only on the main line.
+- `check` no longer asks for two digits when the last one belongs to the title (`3 in 1`, `Dog Days of Summer v5 1`).
 - `check` no longer takes `A Train` and `Train` for the same saga, and matches `Title (app N)` with the title in the library list.
 - `plan` no longer keeps the official names of a saga with two apps that have the same title.
 - `prefix`: `A.I.M.2` gives `AIM 2` (it gave `AIM2`), two-letter acronyms without a last dot are joined (`E.Z` → `EZ`), `40,000` gives `40000`, and an accent used as an apostrophe (`Father´s`) counts as one.
