@@ -88,10 +88,16 @@ library list. Tell the user to add the new games to their list afterwards.
   rename the saga.
 * An unrelated title can land between the main line and the spin-offs
   (`Metro 03`, `Metro Exodus Something`, `Metro. Spin`): check with `--library`.
+  Rename only that title, without the space after the prefix (`MetroExodus
+  Something`), and it goes right behind the saga.
+* A number in a title is not always a position (*Battlefield 1*, *Mortal Kombat 1*,
+  *Anno 1800*): see "Numbers that are not a position" in the reference.
 * A list that files *The ...* titles under T is not in Steam's order. Sort it with
   `steam-sort sort --official` before judging any saga.
 * Names belong to one account: another library can give the same game another
   code. Never reuse someone else's registry.
 * Keep the prefix identical: `Half Life` and `Half-Life` are two sagas to Steam.
+* A clean `check` proves the order, not the judgement: a brand squeezed into one
+  pillar (*Warhammer 01-1* to *01-9*) also passes. Read every saga before answering.
 * Count everything: received = renamed + unchanged + skipped. A missing game is
   the most common silent error.
