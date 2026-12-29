@@ -195,12 +195,25 @@ def plan(intended: list[str], library: list[str] | None = None, ignore_articles:
             unreliable.append((a, b, c.reason))
         elif c.order == 0:
             unreliable.append((a, b, "same title: only a sort name can order them"))
+        elif sign := _decided_by_mark(a, b):
+            unreliable.append((a, b, f"decided by {sign!r}"))
     intruders = []
     if library:
         own = {match_key(n) for n in intended}
         lo, hi = key(steam[0]), key(steam[-1])
         intruders = [n for n in library if match_key(n) not in own and lo < key(n) < hi]
     return Plan(steam, unreliable, steam == list(intended), intruders)
+
+
+def _decided_by_mark(a: str, b: str) -> str:
+    """The trademark sign or curly apostrophe where two titles as written part, if any.
+
+    Names are compared without them, but Steam sorts the title with them:
+    ``Brand™ 2`` against ``Brand Begins``, ``Don’t Touch`` against ``Don't Touch 2``.
+    """
+    x, y = (re.sub(r"^(the|a) ", "", n.casefold()) for n in (a, b))
+    pair = next(((c, d) for c, d in zip(x, y, strict=False) if c != d), ())
+    return next((c for c in pair if c in "™®©‘’"), "")
 
 
 def _plan_together(steam: list[str], library: list[str], ignore_articles: bool) -> Plan:
