@@ -6,6 +6,41 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+Found by running the tool on about 254,000 Steam titles: the public list of games plus older copies of it, which still have many retired games and demos, and then on names and types read from Steam itself.
+
+### Added
+
+- `check` says how to move an unrelated game that lands inside a saga: its own name without the space after the prefix (`Doom Cube` as `DoomCube`).
+- Rules for cases they left open: neighbours that share a saga's first words, yearly editions, season and episode in one number (*Sam & Max 101*), years and figures that are not a position (*Anno 1800*, *Battlefield 1*), restarted counts (*Mortal Kombat 1*, *HITMAN*), reboots with the same title (*DOOM*), arcs with more than nine entries, titles in two languages, and a game listed twice.
+- More rules: official decimals (*Crazy Machines 2.5*), lone or mixed years, digits that belong to the name (*Left 4 Dead*), three-digit numbers, one game in several apps, renamed franchises and daughter series.
+- A saga with more neighbours than games can start its main line with a dot (`Room. 01`, `Room.. VR`): `parse` and `check` understand it, and `check` suggests it.
+- Rules found by naming a simulated library of 230,869 entries: two sagas with the same name, numbers in words, seasons with two years, lone figures (*Fallout 76*), spin-offs with a demo, versions dated before their original, and what to do with a game without a number when nothing proves its place.
+- `check` warns about a three-digit number in a saga (`Saga 100` sorts before `Saga 11`).
+- Rules found by reading that library saga by saga: entries that hide from a search by title, the first game without a number, quantities and lone X or V that are not a position, demos that follow their game into sub-series and spin-offs, sub-series where only the second game has a number, and press and language builds.
+- Rules found by checking the names against a real registry: AppIDs that are not an entry of their own, short prefixes shared by other sagas, first release instead of store date, numbers in words that are the title (*It Takes Two*), how far to trim a subtitle, and which facts have to be looked up because the titles do not tell them.
+- Rules found by deciding by hand the 964 games without a number that hang from a numbered saga: how to tell a continuation, a version, a pack and a spin-off apart, official names that hide a game out of order (*Syberia - The World Before*), the store's franchise field, and two games that would end with the same sort name.
+- Rules found by reading the remaining sagas and the games left outside one: search again for the saga's name after renaming it, same title is not the same saga, a longer title before the studio when two prefixes collide, full games called *Prelude* or *Trial*, prologues with a name of their own, and versions without a date.
+- Rules found by reading every title left outside a saga, the 1,152 store franchises that were not together and the single games with a demo: sequels with a name of their own, numbers and words that belong to a single game's name, demos marked in other languages, side games by another studio, the original that goes before its special edition, demos whose title fits several games, and whole titles when an unrelated game starts the same.
+- An adult series counts as a series even if only one of its games is in the lists.
+
+### Changed
+
+- `check` is linear in the size of the library.
+
+### Fixed
+
+- Lists: titles that start with `#` or `-` (`#KILLALLZOMBIES`, `-KLAUS-`) were dropped or cut. A comment or a bullet now needs a space after its sign.
+- Lists: an invisible line separator (U+2028) inside a title no longer cuts it in two.
+- `check` reports a repeated slot inside a sub-series (`Saga. Series 01` next to `Saga. Series 01-1`), not only on the main line.
+- `check` no longer asks for two digits when the last one belongs to the title (`3 in 1`, `Dog Days of Summer v5 1`).
+- `check` no longer takes `A Train` and `Train` for the same saga, and matches `Title (app N)` with the title in the library list.
+- `plan` no longer keeps the official names of a saga with two apps that have the same title.
+- `plan` no longer trusts an order decided by a trademark sign or a curly apostrophe (`Brand™ 2` next to `Brand Begins`).
+- `prefix`: `A.I.M.2` gives `AIM 2` (it gave `AIM2`), two-letter acronyms without a last dot are joined (`E.Z` → `EZ`), `40,000` gives `40000`, and an accent used as an apostrophe (`Father´s`) counts as one.
+- `prefix`: a written `(TM)` or `(R)` is dropped, words with combining marks (Thai, Hindi) are not split, and a title without letters or digits gives an error instead of an empty name (also in `make`).
+- Titles match although one copy has invisible characters, odd spaces or double spaces.
+- Lists: a title framed by hyphens (`- Arcane Raise -`) keeps the first one.
+
 ## [0.6.0] - 2026-12-23
 
 ### Added

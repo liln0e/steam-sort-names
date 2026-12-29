@@ -48,12 +48,19 @@ def cmd_compare(a) -> int:
 
 
 def cmd_prefix(a) -> int:
-    print(normalize_prefix(a.title, a.lang))
+    prefix = normalize_prefix(a.title, a.lang)
+    if not prefix:
+        print(f"error: {a.title!r} has no letters or digits to make a prefix from; choose one by hand", file=sys.stderr)
+        return 1
+    print(prefix)
     return 0
 
 
 def cmd_make(a) -> int:
     prefix = a.prefix if a.raw else normalize_prefix(a.prefix, a.lang)
+    if not prefix.strip():
+        print(f"error: {a.prefix!r} has no letters or digits to make a prefix from; choose one by hand", file=sys.stderr)
+        return 1
     print(codes.build(prefix, a.code, level=a.level, group=a.group))
     return 0
 
@@ -61,7 +68,7 @@ def cmd_make(a) -> int:
 def cmd_parse(a) -> int:
     for name in a.names:
         p = codes.parse(name)
-        kind = "main line" if p.level == 0 and p.code else (f"group level {p.level}" if p.level else "standalone")
+        kind = "main line" if p.code and not p.group else (f"group level {p.level}" if p.level else "standalone")
         print(f"{name!r}: prefix={p.prefix!r} {kind}" + (f" group={p.group!r}" if p.group else "") + (f" code={p.code}" if p.code else ""))
     return 0
 

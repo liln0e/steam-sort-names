@@ -3,6 +3,7 @@
 Shape of a sort name::
 
     <Prefix> <code>                       main line      Resident Evil 04-2
+    <Prefix>. <code>                      main line behind its neighbours (every group one dot more)
     <Prefix>. <Series> <code>             sub-series     Resident Evil. Revelations 01
     <Prefix>.. <Spin-off title>           spin-off       Resident Evil.. Resistance
     <Prefix>... <Other group>             more groups    (one extra dot per level)
@@ -85,7 +86,7 @@ class Code:
 class SortName:
     raw: str
     prefix: str
-    level: int  # 0 = main line, 1 = first group after it, 2 = next ...
+    level: int  # dots: 0 = main line, 1 = first group after it, 2 = next ...
     group: str | None  # sub-series / spin-off title, None on the main line
     code: Code | None
 
@@ -100,6 +101,10 @@ def parse(name: str) -> SortName:
     if g:
         rest = g["rest"]
         code = None
+        try:
+            return SortName(name, g["prefix"], len(g["dots"]), None, Code.parse(rest))
+        except ValueError:
+            pass
         t = _TRAILING_CODE.match(rest)
         if t:
             try:

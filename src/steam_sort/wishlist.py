@@ -39,10 +39,10 @@ def entries(wishlist_text: str) -> list[tuple[str, str]]:
 
 
 def _titles(text: str):
-    for line in text.splitlines():
+    for line in registry.split_lines(text):
         if "store.steampowered.com/app/" not in line:
             continue
-        title = line.strip().lstrip("-* ").split(": http", 1)[0].strip()
+        title = registry.strip_bullet(line).split(": http", 1)[0].strip()
         yield title, store_ids(line)[registry.match_key(title)]
 
 

@@ -9,12 +9,19 @@ case-insensitively.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .order import clean
+from .order import clean, squash
 
 ARROW = " -> "
+
+# A bullet or a heading needs a space after its sign: "-KLAUS-" and
+# "#KILLALLZOMBIES" are titles.
+_BULLET = re.compile(r"^[-*]\s+")
+_COMMENT = re.compile(r"^#+(?:\s|$)")
+_RULE = re.compile(r"^([-*_])\1{2,}$")
 
 
 @dataclass(frozen=True)
@@ -24,21 +31,38 @@ class Mapping:
     line: int
 
 
+def split_lines(text: str) -> list[str]:
+    """Lines of a file. Unlike ``str.splitlines``, a U+2028 inside a title is not a new line."""
+    return re.split(r"\r\n|\r|\n", text)
+
+
+def strip_bullet(line: str) -> str:
+    """Line without surrounding space and its Markdown bullet.
+
+    Only one bullet goes, and a title framed by hyphens (*- Arcane Raise -*) keeps both.
+    """
+    line = line.strip()
+    rest = _BULLET.sub("", line).strip()
+    if line.startswith("- ") and rest.endswith(" -") and not rest.startswith("-"):
+        return line
+    return rest
+
+
 def match_key(real_name: str) -> str:
-    return clean(real_name).casefold()
+    return squash(clean(real_name)).casefold()
 
 
 def parse_text(text: str) -> list[Mapping]:
     out = []
-    fenced = any(row.lstrip().startswith("```") for row in text.splitlines())
+    fenced = any(row.lstrip().startswith("```") for row in split_lines(text))
     inside = False
-    for i, line in enumerate(text.splitlines(), 1):
+    for i, line in enumerate(split_lines(text), 1):
         if line.lstrip().startswith("```"):
             inside = not inside
             continue
         if (fenced and not inside) or ARROW not in line:
             continue
-        line = line.strip().lstrip("-* ").strip()
+        line = strip_bullet(line)
         sort_name, real = line.split(ARROW, 1)
         if sort_name.strip() and real.strip():
             out.append(Mapping(sort_name.strip(), real.strip(), i))
@@ -55,14 +79,14 @@ def load_names(path: str | Path) -> list[str]:
 
 
 def names_from_text(text: str) -> list[str]:
-    """Titles from text: skips blank lines, ``#`` comments/headings and fences,
+    """Titles from text: skips blank lines, ``# `` comments/headings, rules and fences,
     removes ``-``/``*`` bullets and a trailing ``: https://...`` store link."""
     names = []
-    for line in text.splitlines():
+    for line in split_lines(text):
         line = line.strip()
-        if not line or line.startswith(("#", "```")):
+        if not line or line.startswith("```") or _COMMENT.match(line) or _RULE.match(line):
             continue
-        line = line.lstrip("-* ").strip()
+        line = strip_bullet(line)
         # "Title: https://store.steampowered.com/app/123" -> "Title"
         if ": http" in line:
             line = line.rsplit(": http", 1)[0]

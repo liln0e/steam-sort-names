@@ -52,6 +52,13 @@ def test_plan():
     assert not p.keep_official and p.unreliable
 
 
+def test_plan_order_decided_by_a_mark():
+    assert not validate.plan(["Brand\u2122 2", "Brand Begins"]).keep_official
+    assert not validate.plan(["Please, Don\u2019t Touch", "Please, Don't Touch 2"]).keep_official
+    assert validate.plan(["Brand\u2122", "Brand\u2122 2"]).keep_official
+    assert validate.plan(["Brand", "Brand 2\u2122"]).keep_official
+
+
 def test_diff():
     reg = registry.parse_text("X 03 -> X Infinite")
     prop = registry.parse_text("X 04 -> X Infinite\nX 03 -> X Other")

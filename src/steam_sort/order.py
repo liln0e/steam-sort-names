@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 SAFE_CHARS = set(" -.0123456789abcdefghijklmnopqrstuvwxyz")
 _TRADEMARKS = re.compile("[™®©]")  # ™ ® ©
-_CURLY_APOS = re.compile("[‘’ʼ]")
+_CURLY_APOS = re.compile("[‘’ʼ´`]")  # also the accents often typed instead of an apostrophe
 _LEADING_ARTICLE = re.compile(r"^(the|a)\s+", re.IGNORECASE)
 
 
@@ -31,6 +31,16 @@ def clean(name: str) -> str:
     name = _TRADEMARKS.sub("", name)
     name = _CURLY_APOS.sub("'", name)
     return unicodedata.normalize("NFC", name).strip()
+
+
+def squash(name: str) -> str:
+    """Drop invisible characters and make every run of spaces a single plain space.
+
+    For matching and building names only: how Steam sorts these characters is
+    not known, so :func:`compare` keeps seeing them (and calls them unreliable).
+    """
+    name = "".join(c for c in name if unicodedata.category(c) != "Cf")
+    return " ".join(name.split())
 
 
 def _rank(ch: str) -> tuple[int, int]:
