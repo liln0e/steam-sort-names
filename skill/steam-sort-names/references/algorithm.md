@@ -72,7 +72,10 @@ game of a brand belongs to one series, that series: *Batman Arkham*), with:
 * no leading article (The, A, An);
 * no ™ ® © and no symbols except the straight apostrophe; a symbol between
   words becomes a space (*Half-Life* → `Half Life`, *STEINS;GATE* →
-  `Steins Gate`); dots of an acronym are dropped (*F.E.A.R.* → `FEAR`);
+  `Steins Gate`); dots of an acronym are dropped (*F.E.A.R.* → `FEAR`) and so is
+  the comma of a large number (*Warhammer 40,000* → `Warhammer 40000`);
+* one language: a title written twice (*STRIDER / ストライダー飛竜*) gives only the
+  part used by the rest of the saga;
 * `&` written as the conjunction of the title's language (and, y, et ...);
 * the same spelling in every entry.
 
@@ -102,9 +105,29 @@ versions by release, demos before their game, tools after; sub-series and
 spin-offs may be mixed, except a sub-series landing before an older pillar),
 rename nothing. Otherwise rename the **whole** saga.
 
+Two apps with exactly the same title have no order of their own: if they belong to
+a saga, rename it.
+
 **Step 4. Verify** the final list as Steam would sort it: each saga together and
 in order (`.5` in place, sub-series and spin-offs after), identical prefix, no
 repeated name.
+
+**Neighbours with the same first words.** Steam puts `Doom Something` between
+`Doom 06` and `Doom. VFR`, because space sorts before the dot. If a game in the
+user's lists that is *not* part of the saga lands inside it (*Doom & Destiny*,
+*Station 117*), rename only that game, with its own name and no space after the
+saga's prefix: `Doomand Destiny`, `Station117`. It then goes right behind the saga.
+If the neighbour is a saga, do the same with its prefix. This is allowed although
+the game is already owned: keeping the saga together (priority 2) wins over
+stability (priority 3). Never rename for a neighbour that is not in the lists.
+
+When the neighbours are more than the games of the saga (*Room*, *Index*) and the
+saga is not in the registry, move the saga instead: its main line takes one dot and
+every group one more (`Room. 01`, `Room.. VR`). All of it goes behind the
+neighbours and no other game changes.
+
+**Two unrelated sagas with the same name.** The one in the registry, or else the one
+with more games, keeps the prefix; the other adds its studio (`Room Fireproof 01`).
 
 ## Codes
 
@@ -124,6 +147,53 @@ it takes it (*BioShock Infinite* = 03, *Assassin's Creed Unity* = 05). A numbere
 volume with a subtitle takes its number by position. A `0` in the title is `00`
 only for the prequel of a numbered series (*Resident Evil 0*); in a sequel
 (*STEINS;GATE 0*) it goes by release.
+
+**Numbers that are not a position.**
+
+* *Yearly editions* use the last two digits of the year (*Farming Simulator
+  2011* = 11, *NBA 2K26* = 26), as long as that keeps the release order (a series
+  that crosses 1999/2000 goes by release). It takes two or more entries with a
+  year: a lone year is not a number, and if years and numbers are mixed and break
+  the release order (*Emergency 4*, *2012*, *5*, *2016*, *20*), the line goes by release.
+* *Official decimals* are used as they are: *Crazy Machines 2.5* = `02.5`, and
+  `.0` is dropped (*Disney Infinity 3.0* = 03).
+* *A digit that is part of the name* is not a number (*Left 4 Dead*, *7 Days to Die*,
+  *Worms 3D*): *Left 4 Dead 2* = `Left 4 Dead 02`.
+* *Seasons* written with two years use the second (*Premier Manager 05/06* = 06).
+* *Numbers in words or Unicode numerals* count as numbers (*Ys SEVEN* = 07,
+  *Granny: Chapter Two* = 02, *Seek Girl Ⅳ* = 04).
+* *A lone figure far from the rest* is not a position (*Fallout 76*, *DOOM 64*): spin-off.
+* *Three digits* are never a pillar (`Saga 100` sorts before `Saga 11`): go by release.
+* *Season and episode in one number* are the pillar and its `-k` (*Sam & Max 101* =
+  `01-1`, *305* = `03-5`).
+* *A year or figure of the setting* is not a number: go by release (*Anno 1602* =
+  01 ... *Anno 1800* = 07; *Metro 2033* = 01).
+* *A restarted count* does not reuse numbers: the new games follow the last
+  pillar by release (*Mortal Kombat 1* from 2023 = 12, after 11; *HITMAN* from
+  2016 = 06 and *HITMAN 2* = 07, because 02 is *Silent Assassin*; *Modern Warfare*
+  from 2019 = `Modern Warfare 04`).
+* If a game like these falls between two official numbers with none free, it is
+  `.5` (`.3` and `.7` when there are two), even if it is a main entry
+  (*Battlefield 1* goes between 04 and 05).
+
+**Reboot with the same title.** It is not a version of the old game: it takes its
+own pillar by release (*DOOM* from 2016 = 04, *DOOM* from 1993 = 01).
+
+**The same game in several apps** (sold twice, one app per region or language,
+separate single-player and multiplayer apps) is one pillar with `-k`: by release,
+the main or single-player app first when they came out together, then the lower
+AppID. A version never goes before its original, whatever its store date says.
+Review, press or developer builds and language depots are tools.
+
+**Renamed franchise and daughter series.** When a line changes its name but goes on
+(*FIFA 23* → *EA SPORTS FC 24*, *Yakuza* → *Like a Dragon*), it is one saga, with
+the name most entries carry and one numbering. A series born from another whose
+titles do not carry the parent's name (*Persona* and *Shin Megami Tensei*) is a
+saga of its own. A creator's or licence's name (*Tom Clancy's*, *Sid Meier's*,
+*Marvel's*) does not make a saga, but it stays in the prefix if the titles carry it.
+The franchise shown on a store page is a hint, not proof: many games put a genre, a
+studio or a common word there (*Visual Novel*, *Test*). Ask for the same studio,
+publisher or licence too.
 
 **In-between (`NN.5`; `NN.5-k` with versions; `.3` and `.7` when there are
 two).** Only if all five hold:
@@ -147,7 +217,8 @@ that bundles games does not create one. A **version** (remake, remaster,
 Enhanced / Special / Definitive Edition, port with substantial changes, VR of
 the same game, GOTY or Complete with DLC) shares the pillar; a year in brackets
 in the title is not part of the name. An expansion with its own app is `-k` of
-its pillar, or `.5` if it is a full game that passes the test.
+its pillar, or `.5` if it is a full game that passes the test. `-9` is the last
+one: an arc with more entries becomes a sub-series (`-10` would read as a pack).
 
 **Bridges and demos (`NN-0`; several: `-0a`, `-0b`; the main game becomes
 `-1`).** Prologue or bridge: short game that introduces or links an entry.
@@ -166,6 +237,14 @@ saga name, trimming the subtitle when not needed: `Danganronpa. Another
 Episode`). Everything else in the franchise: other genre or approach, derived
 multiplayer, crossover, standalone VR or mobile. **Tools**: test servers, editors,
 SDKs, dedicated servers and soundtracks with their own app.
+
+A sub-series or spin-off with a demo or another version uses codes like any other
+game: `Index. Purger 01-0` (demo), `Index. Purger 01-1`.
+
+**No number and no proof.** In a numbered saga, a full game without a number is a
+pillar or `.5` only if something shows it (the franchise presents it so, or it
+continues the story of the main line). Otherwise it is a spin-off. That settles the
+case: it needs no *Doubts* line.
 
 **Dots after the prefix** only order the groups behind the main line, from more
 to less important, with no limit (`.`, `..`, `...`). Usual order: sub-series,
@@ -221,7 +300,7 @@ user's lists. Include registry games too (copied unchanged). If a new game force
 renaming others, also list them under **Also changes**.
 
 Then: **Unchanged** (games keeping their official name), **Skipped** (ignored
-items), **Count** (`received = renamed + unchanged + skipped`), and **Doubts**
+items, and a game listed twice under two spellings: it counts once), **Count** (`received = renamed + unchanged + skipped`), and **Doubts**
 (only if any: one line per case with the chosen option, the alternative and why it
 was rejected). If a case is not covered or two rules clash, decide, flag it under
 Doubts and close with **Rule proposal:** and a line ready to paste into the rules.
