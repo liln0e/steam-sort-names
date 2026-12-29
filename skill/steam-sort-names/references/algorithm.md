@@ -77,6 +77,12 @@ Look for entries that hide from a search by title: no separator after the number
 (*MotoGP13*, *Princess Maker2*), a sequel that changes the name (*Chaos on
 Deponia*), and sequels by another studio (*Jagged Alliance*, *Ninja Gaiden 4*).
 
+When a saga is renamed, search the lists once more for its name: no game of the
+saga may keep its official name by oversight (*Octodad (Student Edition)*, *Call of
+Juarez: The Cartel*). The other way round, the same title is not proof of a saga: two
+games called *Eggplant* or *The Woods* by different studios keep their official names,
+and so does *The Warriors: Street Brawl* next to *Warriors: Rise to Glory*.
+
 Prefix: the registry's, or else the most widespread name of the saga (if every
 game of a brand belongs to one series, that series: *Batman Arkham*), with:
 
@@ -150,9 +156,9 @@ neighbours and no other game changes.
 
 **Two unrelated sagas with the same name.** The one in the registry, or else the one
 with more games, keeps the prefix; the other adds its studio (`Room Fireproof 01`).
-If both are by the same studio or the studio is unknown, use a longer part of the title
-(`Raptor Call of the Shadows 01-1`, next to another *Raptor*), and never let two games
-end with the same sort name.
+If all the games of the second one share a longer part of the title, use that before the
+studio (`Raptor Call of the Shadows 01-1`, next to another *Raptor*; `Backrooms The Mall
+01-1`), and never let two games end with the same sort name.
 
 **The franchise field of the store** is written by the developer. It joins games that do
 not share a title (*Chaos on Deponia*), but it is not proof: a generic word or a tool
@@ -225,7 +231,8 @@ separate single-player and multiplayer apps) is one pillar with `-k`: by release
 the main or single-player app first when they came out together, then the lower
 AppID. A version never goes before its original, whatever its store date says.
 Review, press, ratings, test and developer builds are tools. A language in
-brackets (*(RU)*, *Korean*) is a version, and its demo a demo.
+brackets (*(RU)*, *Korean*) is a version, and its demo a demo. A version without a
+date goes next to the one it copies, not in front of all of them.
 
 **Store dates.** The date on the store page is often the day a classic was added to
 Steam, not its release. For the order of versions and arcs use the first release on
@@ -279,7 +286,11 @@ its official name.
 A demo always goes where its game goes: in the main line, a sub-series or a
 spin-off, and also when its store page spells the studio in another way. Having a
 demo does not turn a pillar into a sub-series. *Trial* in a name is not always a
-demo (*Crown's Trial*). With the official names a demo sorts after its game, so
+demo (*Crown's Trial*), and *Prelude* can be a full game (*X3: Albion Prelude*, *ORION:
+Prelude*): look at the price and the length. The free prologue often has a name of its
+own (*First Steps*, *Teaser*, *Friend's Pass*, *Character Creator*), and one called only
+*Saga: Prologue* belongs to the game with a subtitle that it introduces (*My Museum
+Prologue: Treasure Hunter* is the `-0` of *My Museum: Treasure Hunter*). With the official names a demo sorts after its game, so
 a saga with both is always renamed.
 
 **Sub-series (`Saga. Series NN`).** Own series with two or more games in the PC
