@@ -122,6 +122,11 @@ versions by release, demos before their game, tools after; sub-series and
 spin-offs may be mixed, except a sub-series landing before an older pillar),
 rename nothing. Otherwise rename the **whole** saga.
 
+Test the games without a number and the versions too, because a tidy series of
+numbers hides them: *Syberia - The World Before* sorts before *Syberia 2*, *METAL SLUG X*
+(a version of the 2) after *METAL SLUG 3*, *GOD EATER RESURRECTION* (a remake of the first)
+after *GOD EATER 3*, and *Vagrant Hearts Zero* after *Vagrant Hearts 2*.
+
 Two apps with exactly the same title have no order of their own: if they belong to
 a saga, rename it.
 
@@ -145,6 +150,16 @@ neighbours and no other game changes.
 
 **Two unrelated sagas with the same name.** The one in the registry, or else the one
 with more games, keeps the prefix; the other adds its studio (`Room Fireproof 01`).
+If both are by the same studio or the studio is unknown, use a longer part of the title
+(`Raptor Call of the Shadows 01-1`, next to another *Raptor*), and never let two games
+end with the same sort name.
+
+**The franchise field of the store** is written by the developer. It joins games that do
+not share a title (*Chaos on Deponia*), but it is not proof: a generic word or a tool
+(*Cats*, *Happy*, *RPG Maker*) is not a saga. In a saga where most titles carry the brand,
+a game that does not carry it is a spin-off, not the next pillar (*CAYNE* in
+`STASIS.. CAYNE`), unless the franchise presents it as the continuation (*Supraworld* =
+`Supraland 03`).
 
 ## Codes
 
@@ -295,6 +310,19 @@ sequel changed its name cannot be read from the titles. Look them up for every s
 with two or more games in the lists, decide once and write the result in the registry;
 do not let the launch order or the wording decide them. In one real registry,
 about half of the lines depended on facts like these.
+
+What to look for in a game with a subtitle instead of a number:
+
+* same studio, same genre, released after the last number, and it goes on with the line:
+  the next number (*Disciples: Liberation* = 04, *Mafia: The Old Country* = 04);
+* a numbered entry of the same series fills the gap: *Clutter Infinity*, between VI and IX,
+  is the 07;
+* a demo or an old edition of the same game with its number (*Hidden Clues 3: Gang Wars*
+  for *Hidden Clues: Gang Wars*);
+* the first game in an edition with another subtitle (*Earthlock: Festival of Magic*):
+  a version of the first;
+* a collection of the first games (*Dadish Collection*): `01-03`;
+* another genre, a mobile or VR side game, a party or kart game: spin-off, as before.
 
 **Dots after the prefix** only order the groups behind the main line, from more
 to less important, with no limit (`.`, `..`, `...`). Usual order: sub-series,
