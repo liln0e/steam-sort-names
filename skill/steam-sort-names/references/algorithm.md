@@ -106,7 +106,9 @@ game of a brand belongs to one series, that series: *Batman Arkham*), with:
   `AI`; but *It Works: Electronics Repair Simulator* → `It Works`;
 * the whole name of a single game with its demo: keep the figure, the lone letter or the
   word *Legacy* that belongs to it (*Hotel 188* → `Hotel 188 01-0`, *Evades X* → `Evades X`,
-  *Hunter's Legacy* → `Hunter's Legacy`), and drop only the subtitle or the edition.
+  *Hunter's Legacy* → `Hunter's Legacy`), and drop only the subtitle or the edition. If an
+  unrelated game has the same first words, keep the subtitle too (*Metal: Hellsinger* →
+  `Metal Hellsinger 01-1`, because of *METAL*).
 
 A title that names its saga at the end belongs to it (*No Sleep For Kaname Date -
 From AI: THE SOMNIUM FILES* → `AI The Somnium Files. No Sleep For Kaname Date`).
@@ -296,7 +298,9 @@ Demo, beta, prototype or playtest of a specific game (also *体験版*, *试玩�
 *체험판*, or *Prologue* and *Demo* in the middle of the title): `-0` even if it came out later and,
 when other games of the saga are in the lists, even if that game is not (its
 `-1` stays reserved). Also for a single game with its demo (`Survived By 01-0`
-beta, `Survived By 01-1` game). A demo that is the only entry of its saga keeps
+beta, `Survived By 01-1` game). When the title of a demo fits several games of the saga,
+its date or AppID says which one it belongs to: *Hitman™ Beta* is from 2016 → `06-0`, not
+`01-0`. A demo that is the only entry of its saga keeps
 its official name.
 
 A demo always goes where its game goes: in the main line, a sub-series or a
