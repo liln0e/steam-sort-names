@@ -25,6 +25,7 @@ class Issue:
 
 _APP_TAG = re.compile(r"\s*\(app \d+\)$", re.IGNORECASE)
 _LOOSE_TAIL = re.compile(r"^(?P<head>.+?) (?P<tail>\d[\d.\-+a-z]*)$")
+_TITLE_NUMBER = re.compile(r"(?:\d| in| and)$", re.IGNORECASE)
 
 
 def _code_issues(m: Mapping, parsed: codes.SortName) -> list[Issue]:
@@ -32,7 +33,9 @@ def _code_issues(m: Mapping, parsed: codes.SortName) -> list[Issue]:
     target = parsed.group if parsed.level else m.sort_name
     if parsed.code is None and target:
         t = _LOOSE_TAIL.match(target)
-        if t and not re.fullmatch(r"\d{2}\S*", t["tail"]) and len(t["tail"]) == 1:
+        if t and len(t["tail"]) == 1 and _TITLE_NUMBER.search(t["head"]):
+            pass  # "3 in 1", "v5 1": the digit belongs to the title.
+        elif t and not re.fullmatch(r"\d{2}\S*", t["tail"]) and len(t["tail"]) == 1:
             issues.append(Issue("warning", f"line {m.line}: {m.sort_name!r} ends in a one-digit number; pillar codes use two digits ({t['tail'].zfill(2)})"))
         elif t and re.fullmatch(r"\d{2}(?:[.\-]\S*)?", t["tail"]):
             # Only tails shaped like a code (05, 05-1, 05.5 ...). Longer numbers
