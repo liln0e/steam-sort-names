@@ -21,6 +21,7 @@ Found by running the tool on about 254,000 Steam titles: the public list of game
 - Rules found by deciding by hand the 964 games without a number that hang from a numbered saga: how to tell a continuation, a version, a pack and a spin-off apart, official names that hide a game out of order (*Syberia - The World Before*), the store's franchise field, and two games that would end with the same sort name.
 - Rules found by reading the remaining sagas and the games left outside one: search again for the saga's name after renaming it, same title is not the same saga, a longer title before the studio when two prefixes collide, full games called *Prelude* or *Trial*, prologues with a name of their own, and versions without a date.
 - Rules found by reading every title left outside a saga, the 1,152 store franchises that were not together and the single games with a demo: sequels with a name of their own, numbers and words that belong to a single game's name, demos marked in other languages, side games by another studio, and the original that goes before its special edition.
+- An adult series counts as a series even if only one of its games is in the lists.
 
 ### Changed
 
