@@ -23,6 +23,7 @@ class Issue:
         return f"{self.level.upper():7} {self.message}"
 
 
+_APP_TAG = re.compile(r"\s*\(app \d+\)$", re.IGNORECASE)
 _LOOSE_TAIL = re.compile(r"^(?P<head>.+?) (?P<tail>\d[\d.\-+a-z]*)$")
 
 
@@ -71,27 +72,37 @@ def check(mappings: list[Mapping], library: list[str] | None = None) -> list[Iss
     for m, p in parsed.items():
         if p.code is None and p.level == 0:
             continue  # standalone official-looking name, not part of a saga
-        by_norm[normalize_prefix(p.prefix).casefold()].add(p.prefix)
+        by_norm[normalize_prefix(p.prefix, drop_article=False).casefold()].add(p.prefix)
         sagas[p.prefix].append(m)
     for spellings in by_norm.values():
         if len(spellings) > 1:
             issues.append(Issue("error", "same saga written differently: " + ", ".join(sorted(spellings))))
 
-    # 4. Slot clashes inside each saga's main line
+    # A pillar has two digits: "Saga 100" sorts before "Saga 11"
+    for m, p in parsed.items():
+        t = _LOOSE_TAIL.match(m.sort_name)
+        if p.code is None and p.level == 0 and t and re.fullmatch(r"\d{3}", t["tail"]) and t["head"] in sagas:
+            issues.append(Issue("warning", f"line {m.line}: {m.sort_name!r} has a three-digit number, which Steam sorts among the two-digit ones; number it by release"))
+
+    # 4. Slot clashes inside each line (main line and every sub-series)
     for prefix, items in sagas.items():
         slots: dict[tuple, list[codes.Code]] = defaultdict(list)
+        lines: dict[tuple, str] = {}
         for m in items:
             p = parsed[m]
-            if p.level == 0 and p.code:
-                slots[p.code.slot].append(p.code)
-        for group in slots.values():
+            if p.code:
+                line = (p.level, (p.group or "").casefold())
+                lines[line] = prefix + "." * p.level + (f" {p.group}" if p.group else "")
+                slots[(line, p.code.slot)].append(p.code)
+        for (line, _), group in slots.items():
+            where = lines[line]
             # A pack (01-03) may sit next to the games it contains.
             cs = [c for c in group if c.range_end is None]
             bare = [c for c in cs if c.sub is None]
             if bare and len(cs) > 1:
-                issues.append(Issue("error", f"{prefix}: {bare[0]} has no suffix but shares its pillar with " + ", ".join(str(c) for c in cs if c is not bare[0]) + "; number them -1, -2 ..."))
+                issues.append(Issue("error", f"{where}: {bare[0]} has no suffix but shares its pillar with " + ", ".join(str(c) for c in cs if c is not bare[0]) + "; number them -1, -2 ..."))
             if any(c.sub == 0 for c in cs) and bare:
-                issues.append(Issue("error", f"{prefix}: pillar {bare[0]} has a -0 entry, so the main game must be -1"))
+                issues.append(Issue("error", f"{where}: pillar {bare[0]} has a -0 entry, so the main game must be -1"))
         # 5. Group levels must not skip (., then .., then ...)
         levels = sorted({parsed[m].level for m in items if parsed[m].level})
         if levels and levels != list(range(1, levels[-1] + 1)):
@@ -103,19 +114,45 @@ def check(mappings: list[Mapping], library: list[str] | None = None) -> list[Iss
 
 
 def _contiguity(mappings, parsed, sagas, library) -> list[Issue]:
-    renamed = {match_key(m.real_name) for m in mappings}
+    renamed = {_real_key(m.real_name) for m in mappings}
     rows = [(sort_key(m.sort_name), parsed[m].prefix if parsed[m].prefix in sagas else None, m.sort_name) for m in mappings]
     rows += [(display_key(n), None, n) for n in library if match_key(n) not in renamed]
     rows.sort(key=lambda r: r[0])
     issues = []
+    span: dict[str, tuple[int, int]] = {}
+    for i, r in enumerate(rows):
+        if r[1] is not None:
+            span[r[1]] = (span.get(r[1], (i, i))[0], i)
     for prefix in sagas:
-        idx = [i for i, r in enumerate(rows) if r[1] == prefix]
-        if len(idx) < 2:
-            continue
-        intruders = [rows[i][2] for i in range(idx[0], idx[-1] + 1) if rows[i][1] != prefix]
+        first, last = span[prefix]
+        intruders = [r[2] for r in rows[first:last + 1] if r[1] != prefix]
         if intruders:
-            issues.append(Issue("error", f"{prefix}: saga is split in Steam's order by " + ", ".join(repr(x) for x in intruders[:5])))
+            more = f" and {len(intruders) - 5} more" if len(intruders) > 5 else ""
+            issues.append(Issue("error", f"{prefix}: saga is split in Steam's order by "
+                                + ", ".join(repr(x) for x in intruders[:5]) + more
+                                + (_dot_hint(prefix) if len(intruders) > len(sagas[prefix]) else _glue_hint(prefix, intruders))))
     return issues
+
+
+def _real_key(real_name: str) -> str:
+    return match_key(_APP_TAG.sub("", real_name.strip()))
+
+
+def _dot_hint(prefix: str) -> str:
+    """With more neighbours than games, it is the saga that moves."""
+    return (f"; they are more than the games of the saga: start its main line with a dot ('{prefix}. 01') "
+            "and give each group one dot more, and no other game changes")
+
+
+def _glue_hint(prefix: str, intruders: list[str]) -> str:
+    """How to move an unrelated title that starts with the saga's prefix behind it."""
+    for name in intruders:
+        text = normalize_prefix(name)
+        if text.casefold().startswith(prefix.casefold() + " "):
+            glued = prefix + text[len(prefix) + 1:]
+            return (f"; if a game is not part of the saga, write its name without the space after "
+                    f"{prefix!r} ({glued!r} -> {name}) and it goes right behind the saga")
+    return ""
 
 
 @dataclass
@@ -153,6 +190,8 @@ def plan(intended: list[str], library: list[str] | None = None, ignore_articles:
         c = compare(_strip(a, ignore_articles), _strip(b, ignore_articles))
         if not c.reliable:
             unreliable.append((a, b, c.reason))
+        elif c.order == 0:
+            unreliable.append((a, b, "same title: only a sort name can order them"))
     intruders = []
     if library:
         own = {match_key(n) for n in intended}
@@ -185,6 +224,7 @@ def _plan_together(steam: list[str], library: list[str], ignore_articles: bool) 
 
 
 def _strip(name: str, ignore_articles: bool) -> str:
+    name = _APP_TAG.sub("", name)
     return strip_article(name) if ignore_articles else clean(name)
 
 

@@ -292,11 +292,11 @@ def write(cloudstorage: Path, store: Store, plan: Plan) -> None:
 def store_ids(text: str) -> dict[str, list[str]]:
     """``Title: https://store.steampowered.com/app/123`` lines -> {match key: [app ids]}."""
     out: dict[str, list[str]] = {}
-    for line in text.splitlines():
+    for line in registry.split_lines(text):
         m = _STORE_LINK.search(line)
         if not m:
             continue
-        title = line.strip().lstrip("-* ").split(": http", 1)[0].strip()
+        title = registry.strip_bullet(line).split(": http", 1)[0].strip()
         ids = out.setdefault(registry.match_key(title), [])
         if m.group(1) not in ids:
             ids.append(m.group(1))
