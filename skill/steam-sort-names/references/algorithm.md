@@ -393,8 +393,8 @@ other prefixes for these categories, those win):
 * `Zz Software.` — programs and utilities that are not games.
 
 Format: `Zx Adult. Name` for a single game; `Zx Adult. Series NN` for a series
-(two or more games on PC with the same base title; official episode number, or
-release order). In a series with official numbers, a title with a letter or word
+(two or more games on PC with the same base title, even if only one is in the
+lists; official episode number, or release order). In a series with official numbers, a title with a letter or word
 instead of a number keeps it (`Series 08`, `Series S`). A concrete hint that
 cannot be verified goes to *Doubts* without moving the game; an odd title is not a hint.
 
