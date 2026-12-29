@@ -6,6 +6,8 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
 Found by running the tool on about 254,000 Steam titles: the public list of games plus older copies of it, which still have many retired games and demos, and then on names and types read from Steam itself.
 
 ### Added
@@ -173,7 +175,8 @@ First version (not published as a GitHub release).
 - The `steam-sort` CLI: `sort`, `compare`, `prefix`, `make`, `parse`, `check`, `diff` and `plan`, Python 3.10+ with no dependencies.
 - A case study and example files.
 
-[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/liln0e/steam-sort-names/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/liln0e/steam-sort-names/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/liln0e/steam-sort-names/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/liln0e/steam-sort-names/compare/v0.3.2...v0.4.0
