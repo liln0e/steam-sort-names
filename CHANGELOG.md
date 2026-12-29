@@ -19,6 +19,7 @@ Found by running the tool on about 254,000 Steam titles: the public list of game
 - Rules found by reading that library saga by saga: entries that hide from a search by title, the first game without a number, quantities and lone X or V that are not a position, demos that follow their game into sub-series and spin-offs, sub-series where only the second game has a number, and press and language builds.
 - Rules found by checking the names against a real registry: AppIDs that are not an entry of their own, short prefixes shared by other sagas, first release instead of store date, numbers in words that are the title (*It Takes Two*), how far to trim a subtitle, and which facts have to be looked up because the titles do not tell them.
 - Rules found by deciding by hand the 964 games without a number that hang from a numbered saga: how to tell a continuation, a version, a pack and a spin-off apart, official names that hide a game out of order (*Syberia - The World Before*), the store's franchise field, and two games that would end with the same sort name.
+- Rules found by reading the remaining sagas and the games left outside one: search again for the saga's name after renaming it, same title is not the same saga, a longer title before the studio when two prefixes collide, full games called *Prelude* or *Trial*, prologues with a name of their own, and versions without a date.
 
 ### Changed
 
