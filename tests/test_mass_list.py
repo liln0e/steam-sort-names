@@ -115,3 +115,10 @@ def test_main_line_with_a_dot_goes_behind_many_neighbours():
     p = codes.parse("Room. 01-1")
     assert (p.prefix, p.level, p.group, str(p.code)) == ("Room", 1, None, "01-1")
     assert "Room.: 01 has no suffix" in issues("Room. 01 -> a\nRoom. 01-1 -> b")[0]
+
+
+def test_last_digit_that_belongs_to_the_title():
+    for name in ("Zx Adult. Furry Futanari 3 in 1", "Zx Adult. Dog Days of Summer v5 1"):
+        assert issues(f"{name} -> a") == []
+    out = issues("Zx Adult. Furry Futanari 3 -> a")
+    assert len(out) == 1 and "one-digit number" in out[0]
