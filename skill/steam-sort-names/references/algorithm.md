@@ -72,6 +72,12 @@ after *The Exit 8*); a spiritual successor is not; a crossover goes with the
 saga of its base title (*Viscera Cleanup Detail: Shadow Warrior* goes with
 *Viscera Cleanup Detail*).
 
+Do not stop at the titles: sequels and side games with a name of their own are the ones
+most often missed (*Ion Fury* after *Bombshell*, *Lost Judgment* after *Judgment*, *Tangle
+Tower* after *Detective Grimoire*, *Finding Paradise* after *To the Moon*). For each game
+look at the franchise on its store page and at what its studio presents as the same story,
+and check the two against each other.
+
 Look for entries that hide from a search by title: no separator after the number
 (*Command & Conquer 4 Tiberian Twilight*), a number stuck to the name
 (*MotoGP13*, *Princess Maker2*), a sequel that changes the name (*Chaos on
@@ -97,7 +103,10 @@ game of a brand belongs to one series, that series: *Batman Arkham*), with:
 * the same spelling in every entry;
 * the longer common part when the first words alone are too short or shared with
   other sagas: *AI: THE SOMNIUM FILES* and its sequel → `AI The Somnium Files`, not
-  `AI`; but *It Works: Electronics Repair Simulator* → `It Works`.
+  `AI`; but *It Works: Electronics Repair Simulator* → `It Works`;
+* the whole name of a single game with its demo: keep the figure, the lone letter or the
+  word *Legacy* that belongs to it (*Hotel 188* → `Hotel 188 01-0`, *Evades X* → `Evades X`,
+  *Hunter's Legacy* → `Hunter's Legacy`), and drop only the subtitle or the edition.
 
 A title that names its saga at the end belongs to it (*No Sleep For Kaname Date -
 From AI: THE SOMNIUM FILES* → `AI The Somnium Files. No Sleep For Kaname Date`).
@@ -120,8 +129,9 @@ if the list files *The ...* titles under T: another tool sorted it, so use
 `steam-sort sort --official`). That order is *reliable* if it is decided by
 letters, digits, space, hyphen or dot, or if one name is a prefix of the other.
 It is **not** reliable when the first differing character of either name is
-another symbol (`: ! ™ ® &` or parentheses; *Fallout 4* vs *Fallout: New
-Vegas*).
+another symbol (`: ! ™ ® &`, parentheses or a curly apostrophe; *Fallout 4* vs *Fallout:
+New Vegas*). Look at the titles as they are written: a brand that carries `™` in one game
+and not in the next is decided by that sign.
 
 If it is reliable **and** matches step 2 (saga together, main line in order,
 versions by release, demos before their game, tools after; sub-series and
@@ -131,7 +141,10 @@ rename nothing. Otherwise rename the **whole** saga.
 Test the games without a number and the versions too, because a tidy series of
 numbers hides them: *Syberia - The World Before* sorts before *Syberia 2*, *METAL SLUG X*
 (a version of the 2) after *METAL SLUG 3*, *GOD EATER RESURRECTION* (a remake of the first)
-after *GOD EATER 3*, and *Vagrant Hearts Zero* after *Vagrant Hearts 2*.
+after *GOD EATER 3*, and *Vagrant Hearts Zero* after *Vagrant Hearts 2*. A sequel with its
+number in the middle or at the start of the title (*3D Don't Die Mr Robot*, *Roots in the
+Sky - The Hand of Glory 2*) also sorts away from the first game. And look inside each
+sub-series, even when the main line is in order.
 
 Two apps with exactly the same title have no order of their own: if they belong to
 a saga, rename it.
@@ -175,7 +188,9 @@ order is the intended one.
 **Pillar (`NN`, two digits).** Has the next official number, or the franchise
 presents it as the main continuation of its line. No suffix if it is the only
 entry of the pillar in the PC universe (not just in the lists) and there is no
-`-0`: a remaster on sale that the user does not own still makes the original `-1`.
+`-0`: a remaster on sale that the user does not own still makes the original `-1`, and an
+original still on sale goes before the special edition the user owns (*Skyrim Special
+Edition* = `05-2`).
 
 **Official numbering.** Roman and Arabic numerals become two digits (VII = 07);
 an official suffix such as X-2 hangs from its pillar. A game without a number
@@ -277,7 +292,8 @@ one: an arc with more entries becomes a sub-series (`-10` would read as a pack).
 
 **Bridges and demos (`NN-0`; several: `-0a`, `-0b`; the main game becomes
 `-1`).** Prologue or bridge: short game that introduces or links an entry.
-Demo, beta or playtest of a specific game: `-0` even if it came out later and,
+Demo, beta, prototype or playtest of a specific game (also *体験版*, *试玩版*, *序章*,
+*체험판*, or *Prologue* and *Demo* in the middle of the title): `-0` even if it came out later and,
 when other games of the saga are in the lists, even if that game is not (its
 `-1` stays reserved). Also for a single game with its demo (`Survived By 01-0`
 beta, `Survived By 01-1` game). A demo that is the only entry of its saga keeps
@@ -312,7 +328,8 @@ game: `Index. Purger 01-0` (demo), `Index. Purger 01-1`.
 
 **No number and no proof.** In a numbered saga, a full game without a number is a
 pillar or `.5` only if something shows it (the franchise presents it so, or it
-continues the story of the main line). Otherwise it is a spin-off. That settles the
+continues the story of the main line). Otherwise it is a spin-off, and so is a side game
+by another studio. That settles the
 case: it needs no *Doubts* line.
 
 **Facts the title does not tell.** Which games form an arc or an era, which game
