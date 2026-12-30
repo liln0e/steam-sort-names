@@ -1,0 +1,12 @@
+{
+  "name": "liln0e",
+  "description": "Skills by liln0e",
+  "owner": { "name": "liln0e", "url": "https://github.com/liln0e" },
+  "plugins": [
+    {
+      "name": "steam-sort-names",
+      "source": "./",
+      "description": "Give Steam games custom sort names so every franchise stays together and in order."
+    }
+  ]
+}
