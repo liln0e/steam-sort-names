@@ -61,7 +61,7 @@ def skill_files() -> dict[str, bytes]:
     """Relative path -> content of every file in the bundled skill."""
     root = resources.files("steam_sort") / "skill_data"
     if not root.is_dir():  # running from a source checkout (src/ layout)
-        root = Path(__file__).resolve().parents[2] / "skill" / SKILL_NAME
+        root = Path(__file__).resolve().parents[2] / "skills" / SKILL_NAME
     out: dict[str, bytes] = {}
 
     def walk(node, prefix: str) -> None:

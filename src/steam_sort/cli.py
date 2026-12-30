@@ -9,7 +9,7 @@ import os
 import sys
 import time
 
-from . import __version__, appcache, codes, registry, skill, steam, validate, wishlist
+from . import __version__, appcache, codes, registry, skill, steam, updates, validate, wishlist
 from .order import compare, display_key, sort_key
 from .prefix import normalize_prefix
 
@@ -144,6 +144,26 @@ def cmd_skill(a) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0
+
+
+def cmd_update_check(a) -> int:
+    try:
+        latest = updates.fetch_latest()
+    except (OSError, ValueError) as e:
+        print(f"error: could not check for updates: {e}", file=sys.stderr)
+        return 1
+    new = updates.parse(latest)
+    print(f"latest version: {latest}")
+    rows = [("steam-sort CLI", __version__)]
+    rows += [(str(d), v) for d, v in updates.installed_skills()]
+    old = False
+    for what, version in rows:
+        outdated = version is None or updates.parse(version) < new
+        old |= outdated
+        print(f"{'UPDATE' if outdated else 'ok':<7} {version or 'older':<8} {what}")
+    if old:
+        print(f"Nothing was changed. How to update: {updates.GUIDE_URL}")
+    return 2 if old else 0
 
 
 def _cloudstorage(a):
@@ -411,6 +431,12 @@ def main(argv=None) -> int:
     s.add_argument("--force", action="store_true", help="replace an existing copy (to update)")
     s.add_argument("-o", "--output", help="file to write (zip / prompt)")
     s.set_defaults(func=cmd_skill)
+
+    s = sub.add_parser("update-check", help="is there a newer version of the CLI or the skill?",
+                       description="Compare the CLI and the skill folders in your user folder with the "
+                                   "latest version on GitHub. It only tells you; it installs nothing. "
+                                   "Exit code: 0 up to date, 2 update available, 1 could not check.")
+    s.set_defaults(func=cmd_update_check)
 
     s = sub.add_parser("steam", help="read or write the sort names in your Steam folder (Steam closed)",
                        description="Work with the sort names stored in Steam's own files. "
