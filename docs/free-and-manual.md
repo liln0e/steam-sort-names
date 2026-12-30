@@ -180,7 +180,7 @@ Fallout. Shelter -> Fallout Shelter
 
 `steam-sort make "Fallout" 03.5` builds a name and rejects a malformed code.
 The full rules, for the tricky cases, are in
-[`algorithm.md`](../skill/steam-sort-names/references/algorithm.md).
+[`algorithm.md`](../skills/steam-sort-names/references/algorithm.md).
 
 **4. Check everything:**
 

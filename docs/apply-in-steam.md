@@ -259,5 +259,8 @@ renumbers them. Games still at position 0 are listed apart, as shown last.
   my whole library with this command: `steam clear --write`, start Steam,
   then `steam apply … --clean --write` and `steam verify`. All 192 names came
   back, synced to the cloud, identical to the ones I had before.
+* Soundtracks and tools accept a custom sort name like any game (*Properties →
+  Customization*). This was seen in the code of the Steam client, not
+  tried yet. They only show in the library when its type filter includes them.
 * The folders for macOS and Linux are Steam's usual ones, not tried on a real
   machine. If yours is elsewhere, use `--steam-dir`.
