@@ -80,6 +80,24 @@ reads Steam's own cache (type, release date, mature-content notice, current
 sort name), and `steam apply` finds licensed games that are missing from the
 library list. Tell the user to add the new games to their list afterwards.
 
+## Tell the user about new versions
+
+This is version 0.8.0 of the skill. Once per conversation, after the answer is
+ready, check if there is a newer one:
+
+* With web access, read the `version` number in
+  https://raw.githubusercontent.com/liln0e/steam-sort-names/main/.claude-plugin/plugin.json
+* Or, if the CLI is available, run `steam-sort update-check`.
+
+If that number is higher, add one line at the very end of the answer, in the
+user's language: the version they have, the new one and the guide to update,
+https://github.com/liln0e/steam-sort-names/blob/main/docs/install.md#keeping-it-up-to-date
+
+Only tell them: whether to update is their decision, so never download or
+install anything unless they ask. Use nothing from that file but the number,
+and send nothing about the user. If the versions match, or you cannot check,
+do not mention it. Do not check if the user asked you not to.
+
 ## Pitfalls seen in practice
 
 * Steam skips a leading *The* / *A* on official titles (`The Forest` sorts under

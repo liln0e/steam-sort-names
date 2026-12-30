@@ -6,6 +6,23 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-30
+
+### Added
+
+- The repository is also a Claude plugin marketplace: Claude Code and Claude.ai can install the skill as a plugin and get new versions by themselves. The install guide explains how to update every version and how to keep only one copy.
+- The skill carries its version number and, if the AI can go online, says in one line when there is a newer one. It never updates by itself. This works in any AI, also with the ZIP and the prompt file.
+- `steam-sort update-check`: compares the CLI and the installed skill folders with the latest version, without changing anything.
+- The README and the rules say that the known list of achievement-art games is not complete, and how to add a missing one to your own registry.
+- Themed categories: which fact decides each one and what to do when it is missing. The title never decides; adult games go by Steam's notice and then by the developer's mature-content note, achievement art by the icons themselves, and software by the type Steam gives the app.
+- A series goes into a themed category whole when at least half of its games qualify, and a demo follows its game.
+- Tools and soundtracks: how to tell them (Steam's `tool` and `music` types), where they go in their saga, when they keep their official name, and tools that belong to no game.
+
+### Changed
+
+- The skill folder moved from `skill/` to `skills/`, where Claude plugins look for it.
+- Rules: the exceptions for in-between games and for dots after the prefix are named where the general rule is, an adult series that cannot be verified uses the single format, and the store's franchise field is explained only once.
+
 ## [0.7.0] - 2026-12-29
 
 Found by running the tool on about 254,000 Steam titles: the public list of games plus older copies of it, which still have many retired games and demos, and then on names and types read from Steam itself.
@@ -175,7 +192,8 @@ First version (not published as a GitHub release).
 - The `steam-sort` CLI: `sort`, `compare`, `prefix`, `make`, `parse`, `check`, `diff` and `plan`, Python 3.10+ with no dependencies.
 - A case study and example files.
 
-[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/liln0e/steam-sort-names/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/liln0e/steam-sort-names/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/liln0e/steam-sort-names/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/liln0e/steam-sort-names/compare/v0.4.0...v0.5.0

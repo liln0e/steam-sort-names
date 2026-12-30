@@ -1,0 +1,11 @@
+{
+  "name": "steam-sort-names",
+  "displayName": "Steam Sort Names",
+  "version": "0.8.0",
+  "description": "Give Steam games custom sort names so every franchise stays together and in order.",
+  "author": { "name": "liln0e", "url": "https://github.com/liln0e" },
+  "homepage": "https://github.com/liln0e/steam-sort-names",
+  "repository": "https://github.com/liln0e/steam-sort-names",
+  "license": "MIT",
+  "keywords": ["steam", "library", "sort"]
+}

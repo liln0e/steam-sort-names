@@ -122,3 +122,23 @@ def test_last_digit_that_belongs_to_the_title():
         assert issues(f"{name} -> a") == []
     out = issues("Zx Adult. Furry Futanari 3 -> a")
     assert len(out) == 1 and "one-digit number" in out[0]
+
+
+def test_themed_categories_take_sub_series_and_spin_offs():
+    text = ("Zx Adult. Pop Quiz 01 -> Pop Quiz\nZx Adult. Pop Quiz 02 -> Pop Quiz 2\n"
+            "Zx Adult. Pop Quiz. Cam Studio -> Cam Studio\n"
+            "Zy Achievements. Blok 01-0 -> Blok Demo\nZy Achievements. Blok 01-1 -> Blok\n"
+            "Zy Achievements. Blok 02 -> Blok 2\nZy Achievements. Blok. Memory 01 -> Blok Memory\n"
+            "Zy Achievements. Blok. Memory 02 -> Blok Memory 2\nZy Achievements. Blok.. Halloween -> Blok Halloween\n"
+            "Zz Software. Map Table 01-0 -> Map Table Demo\nZz Software. Map Table 01-1 -> Map Table")
+    assert issues(text) == []
+
+
+def test_tools_and_soundtracks_close_their_saga():
+    text = ("Index 01 -> Index\nIndex 02 -> Index 2\nIndex. Cards -> Index Cards\n"
+            "Index.. 2 Dedicated Server -> Index 2 Dedicated Server\n"
+            "Index.. 2 Soundtrack -> Index 2 Soundtrack\nIndex.. Editor -> Index Editor")
+    assert issues(text) == []
+    # official names that already work: the soundtrack always falls behind its game, sequel or not
+    for before in ("Hollow Tale", "Hollow Tale 2"):
+        assert compare(before, "Hollow Tale Soundtrack").order < 0

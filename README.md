@@ -110,9 +110,22 @@ Three ideas keep it stable:
 * **A registry wins.** Approved names go into a registry file that always
   overrides the rules, so names never change under you.
 
+**Achievement-art games are not all known.** Steam has no tag for games whose
+achievement icons draw letters or symbols. The usual source is a Steam curator,
+[Letter Text & Symbol Achievement](https://store.steampowered.com/curator/31449585),
+and its list is not complete, so the skill can miss some. In the last test, with
+a simulated library of 230,869 entries, 586 went to this shelf: the icons of 223
+were checked, 339 rely on the curator's description, and 24 are there for their
+series, their demo or an earlier list. If you own one that it does not recognise, add a line to your own
+registry and it will always go to that shelf:
+
+```
+Zy Achievements. Some Game -> Some Game
+```
+
 The complete rules, with priorities, the step-by-step algorithm and the test
 for in-between games, are in
-[`references/algorithm.md`](skill/steam-sort-names/references/algorithm.md).
+[`references/algorithm.md`](skills/steam-sort-names/references/algorithm.md).
 
 ## 🤖 Install in your AI
 
@@ -126,8 +139,8 @@ steam-sort skill install
 
 | AI | Quick setup | Windows · macOS · Linux |
 |---|---|---|
-| <img src="https://img.shields.io/badge/Claude%20Code-d97757" alt=""> | `steam-sort skill install --for claude` | ✅ ✅ ✅ |
-| <img src="https://img.shields.io/badge/Claude.ai-d97757" alt=""> | upload [`steam-sort-names.zip`](https://github.com/liln0e/steam-sort-names/releases/latest) in *Customize → Skills* | 🌐 any browser |
+| <img src="https://img.shields.io/badge/Claude%20Code-d97757" alt=""> | [plugin that updates itself](docs/install.md#claude-code), or `steam-sort skill install --for claude` | ✅ ✅ ✅ |
+| <img src="https://img.shields.io/badge/Claude.ai-d97757" alt=""> | [plugin that updates itself](docs/install.md#claudeai-and-the-claude-apps), or upload [`steam-sort-names.zip`](https://github.com/liln0e/steam-sort-names/releases/latest) in *Customize → Skills* | 🌐 any browser |
 | <img src="https://img.shields.io/badge/ChatGPT-10a37f" alt=""> | the prompt file in a Project (any plan), or the ZIP in *Skills* (business plans) | 🌐 any browser |
 | <img src="https://img.shields.io/badge/OpenAI%20Codex-10a37f" alt=""> | `steam-sort skill install --for codex` | ✅ ✅ ✅ |
 | <img src="https://img.shields.io/badge/Antigravity-4285f4" alt=""> | `steam-sort skill install --for antigravity` (replaced Gemini CLI) | ✅ ✅ ✅ |
@@ -136,6 +149,19 @@ steam-sort skill install
 | <img src="https://img.shields.io/badge/Cursor-555555" alt=""> | `steam-sort skill install --for cursor` | ✅ ✅ ✅ |
 | <img src="https://img.shields.io/badge/OpenCode-555555" alt=""> | `steam-sort skill install --for opencode` (open source, local models) | ✅ ✅ ✅ |
 | <img src="https://img.shields.io/badge/any%20other%20AI-9d4edd" alt=""> | paste the prompt file into its instructions | 🌐 |
+
+In Claude, install it as a plugin and new versions arrive by themselves. In
+Claude Code:
+
+```text
+/plugin marketplace add liln0e/steam-sort-names
+/plugin install steam-sort-names@liln0e
+```
+
+Then enable auto-update once in `/plugin` → **Marketplaces** → **liln0e**.
+In the other AIs, the skill tells you when there is a new version, if the AI
+can go online, and you decide whether to update:
+[Keeping it up to date](docs/install.md#keeping-it-up-to-date).
 
 **Step-by-step instructions for every AI and system:
 [docs/install.md](docs/install.md).** No paid AI? There are free plans, a
@@ -171,6 +197,7 @@ commands use it to verify their answer:
 |---|---|
 | `skill install / uninstall / where` | put the skill where your AI looks for it |
 | `skill zip` · `skill prompt` | ZIP for Claude.ai or ChatGPT · one Markdown file for any chat AI |
+| `update-check` | is there a newer version of the CLI or the skill? It only tells you |
 | `sort [file] [--official] [--mappings]` | sort names the way Steam does (`--official` skips a leading *The* / *A*) |
 | `compare A B` | which one goes first, and whether that order is reliable |
 | `prefix TITLE [--lang es]` | franchise title to prefix (`Half-Life` → `Half Life`, `&` → and / y / et) |

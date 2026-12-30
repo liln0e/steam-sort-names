@@ -10,8 +10,8 @@ steam-sort-names has two parts. Pick what you need:
 
 | Your AI | How it gets the skill | Jump to |
 |---|---|---|
-| **Claude Code** (terminal, desktop app, IDE) | skill folder | [Claude Code](#claude-code) |
-| **Claude.ai** and the Claude desktop app | upload a ZIP | [Claude.ai](#claudeai-and-the-claude-apps) |
+| **Claude Code** (terminal, desktop app, IDE) | plugin that updates itself, or skill folder | [Claude Code](#claude-code) |
+| **Claude.ai** and the Claude desktop app | plugin that updates itself, or upload a ZIP | [Claude.ai](#claudeai-and-the-claude-apps) |
 | **ChatGPT** | a Project (any plan), or a ZIP in Skills (Business, Enterprise, Edu) | [ChatGPT](#chatgpt) |
 | **OpenAI Codex** (CLI, IDE extension, ChatGPT desktop) | skill folder | [Codex](#openai-codex) |
 | **Antigravity** (CLI and app; replaced Gemini CLI) | skill folder | [Antigravity](#antigravity-cli-and-app) |
@@ -110,6 +110,25 @@ prints the folder without touching anything.
 
 ### Claude Code
 
+**As a plugin (updates itself).** In a Claude Code session:
+
+```text
+/plugin marketplace add liln0e/steam-sort-names
+/plugin install steam-sort-names@liln0e
+```
+
+Then turn on updates, once: run `/plugin`, open **Marketplaces**, choose
+**liln0e** and enable auto-update. Claude Code leaves it off for most
+marketplaces that are not Anthropic's. From then on it looks for a new version
+while you use it, and loads it the next time you start it. Run
+`/reload-plugins` to load a downloaded update right away. Call the skill with
+`/steam-sort-names:steam-sort-names`, or just ask about sorting your Steam
+library.
+
+If you had the skill folder from before, [remove it](#only-one-copy).
+
+**As a skill folder (you update it).**
+
 ```bash
 steam-sort skill install --for claude
 ```
@@ -120,7 +139,21 @@ it directly with `/steam-sort-names`.
 
 ### Claude.ai and the Claude apps
 
-Skills you upload are saved to your account, so they work on claude.ai and in the Claude desktop app.
+Both ways are saved to your account, so they work on claude.ai and in the Claude desktop app.
+
+**As a plugin (updates itself).**
+
+1. Go to [**Customize → Plugins**](https://claude.ai/customize/plugins) and
+   choose **Add → Add marketplace**.
+2. Enter `liln0e/steam-sort-names`, then add the **Steam Sort Names** plugin.
+3. Turn on **Sync automatically** for that marketplace. **Check for updates**
+   gets the latest version at any time.
+
+Claude Code also loads the plugins of your account when you sign in with it, so
+you do not need to install it there too. If you had uploaded the ZIP before,
+[remove it](#only-one-copy).
+
+**As a ZIP (you update it).**
 
 1. Get the ZIP: download **`steam-sort-names.zip`** from the
    [latest release](https://github.com/liln0e/steam-sort-names/releases/latest),
@@ -235,6 +268,61 @@ fine: the rules explain how.
 
 ---
 
+## Keeping it up to date
+
+The skill knows its own version. When it sorts for you and the AI can open web
+pages (or run `steam-sort`), it compares that number with the one on GitHub
+and, if there is a newer version, tells you in one line at the end. It never
+updates anything: that is your decision. If the AI cannot check, it says
+nothing and sorts as usual. Do not want the notice? Tell your AI not to check.
+
+| Your AI | New versions | How to update |
+|---|---|---|
+| Claude Code, plugin | install themselves once you enable auto-update | by hand: `claude plugin update steam-sort-names@liln0e` |
+| Claude.ai and desktop app, plugin | install themselves with **Sync automatically** | by hand: **Check for updates** |
+| Claude Code (skill folder), Codex, Antigravity, Gemini CLI, OpenCode, Copilot, Cursor | the AI tells you, if it can go online | the two commands below |
+| Claude.ai (ZIP), Gemini app, ChatGPT Skills | the AI tells you, if it can go online | upload the ZIP of the [latest release](https://github.com/liln0e/steam-sort-names/releases/latest) and remove the old one |
+| ChatGPT Projects and any other chat AI | the AI tells you, if it can go online | replace the prompt file with the one of the [latest release](https://github.com/liln0e/steam-sort-names/releases/latest) |
+| The `steam-sort` CLI | `steam-sort update-check` | the first command below (the plugin does not include the CLI) |
+
+All of this is the same on Windows, macOS and Linux. Copies from before this
+notice existed (0.7.0 and older) cannot tell you: update them once by hand.
+
+```bash
+uv tool install --reinstall https://github.com/liln0e/steam-sort-names/archive/refs/heads/main.zip
+steam-sort skill install --force
+```
+
+`steam-sort update-check` lists the CLI and every skill folder it finds in your
+user folder, and says which ones are old. It only downloads
+[one small file](https://raw.githubusercontent.com/liln0e/steam-sort-names/main/.claude-plugin/plugin.json)
+from GitHub and sends nothing about you.
+
+The second command above updates the skill folders of every tool, Claude Code included.
+If you use the plugin, name only the tools you need, such as
+`steam-sort skill install --for codex --force`.
+
+A plugin update arrives when a new version is released, not with every change
+in this repository.
+
+**What about `winget upgrade --all`?** It does not update this project.
+winget only updates programs that it knows, and only when someone runs it. It
+does keep uv up to date if you installed uv with winget.
+
+### Only one copy
+
+The plugin does not replace a copy you installed another way. Claude would see
+both, and the old one would stay out of date. After installing the plugin,
+remove the other copy:
+
+* **Skill folder in Claude Code**: `steam-sort skill uninstall --for claude`,
+  or delete `~/.claude/skills/steam-sort-names/`.
+* **ZIP in Claude.ai**: go to **Customize → Skills** and delete the
+  `steam-sort-names` skill you uploaded.
+
+If the plugin is both in your Claude account and installed from Claude Code,
+Claude Code loads its own and skips the one from your account.
+
 ## Where the files go
 
 `~` is your user folder: `C:\Users\<you>` on Windows, `/Users/<you>` on macOS,
@@ -253,12 +341,12 @@ Each folder holds `SKILL.md` and `references/algorithm.md`.
 
 ```powershell
 # Windows (PowerShell)
-Copy-Item -Recurse skill\steam-sort-names "$env:USERPROFILE\.claude\skills\"
+Copy-Item -Recurse skills\steam-sort-names "$env:USERPROFILE\.claude\skills\"
 ```
 
 ```bash
 # macOS / Linux
-mkdir -p ~/.claude/skills && cp -r skill/steam-sort-names ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -r skills/steam-sort-names ~/.claude/skills/
 ```
 
 ## Using it
@@ -288,6 +376,8 @@ review: December 2026.
 |---|---|
 | The CLI on Windows, macOS and Linux | Automated tests on every push, with Python 3.10 and 3.14 |
 | `steam-sort skill install` / `uninstall` / `where` | Automated tests on all three systems, plus by hand on Windows |
+| The Claude Code plugin | By hand on Linux: installing it from a copy of this repository, and updating it when the version number changes. The background auto-update and the plugin on Claude.ai follow the official docs and are not tested yet |
+| `steam-sort update-check` | Automated tests on all three systems with simulated answers from GitHub |
 | `steam-sort skill zip` | Checked that the ZIP has the `steam-sort-names/` folder at the top, as Claude.ai expects |
 | Installing the CLI with uv from GitHub | By hand on Windows (install and `--reinstall` update) |
 | `steam-sort steam` and `wishlist` | Automated tests with a fake Steam folder; read-only on my real library (Windows). Details in [its guide](apply-in-steam.md#what-has-been-tested) |
@@ -300,7 +390,7 @@ this guide come from each tool's official documentation:
 
 | AI | Source |
 |---|---|
-| Claude Code, Claude.ai | [Claude Help Center](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
+| Claude Code, Claude.ai | [Claude Help Center](https://support.claude.com/en/articles/12512180-use-skills-in-claude), [Plugins in Claude](https://claude.com/docs/plugins/overview), [Plugins in Claude Code](https://code.claude.com/docs/en/plugins/install) |
 | ChatGPT, Codex | [OpenAI: Build skills](https://learn.chatgpt.com/docs/build-skills), [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), [ChatGPT Free plan](https://help.openai.com/en/articles/9275245-using-chatgpt-s-free-plan) |
 | Antigravity, Gemini CLI | [Antigravity: customization discovery](https://antigravity.google/docs/customization-discovery/), [Gemini CLI: Agent Skills](https://geminicli.com/docs/cli/skills/) |
 | Gemini app | [Create & manage skills](https://support.google.com/gemini/answer/17094296), [Transfer skills from other platforms](https://support.google.com/gemini/answer/18977944) |
@@ -308,6 +398,7 @@ this guide come from each tool's official documentation:
 | GitHub Copilot | [VS Code: Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) |
 | Cursor | [Cursor: Agent Skills](https://cursor.com/docs/skills) |
 | ChatGPT Projects and other chat AIs | Not tested with the prompt file |
+| The new-version notice inside each AI | Not tested; it depends on the AI being able to open web pages |
 | Local models (Ollama) | Not tested; see the hardware notes in [the free guide](free-and-manual.md#local-and-open-source-ollama--opencode-or-codex) |
 
 These tools change often. If you try the skill in one of them, whether it works
@@ -324,4 +415,6 @@ and tell me, and I'll update this table.
   unzipping, and make sure code execution is on.
 * **`steam-sort` not found.** Close and reopen the terminal after installing
   uv or pipx, or run `uv tool update-shell` / `pipx ensurepath`.
-* **Updating.** Reinstall the CLI, then run `steam-sort skill install --force`.
+* **Updating.** See [Keeping it up to date](#keeping-it-up-to-date).
+* **The skill appears twice, or an old version answers.** See
+  [Only one copy](#only-one-copy).

@@ -118,7 +118,8 @@ From AI: THE SOMNIUM FILES* → `AI The Somnium Files. No Sleep For Kaname Date`
 1. standalone (only entry of the saga in the lists, even if it is a demo or a
    tool): official name;
 2. one Steam entry with several games: pack / compilation;
-3. version, expansion, bridge, demo or tool of another game: that game's slot;
+3. version, expansion, bridge or demo of another game: that game's slot (a tool or
+   soundtrack goes to the last group of the saga: see *Tools*);
 4. pillar (shared if it forms an arc);
 5. sub-series;
 6. in-between `.5`;
@@ -177,7 +178,8 @@ studio (`Raptor Call of the Shadows 01-1`, next to another *Raptor*; `Backrooms 
 
 **The franchise field of the store** is written by the developer. It joins games that do
 not share a title (*Chaos on Deponia*), but it is not proof: a generic word or a tool
-(*Cats*, *Happy*, *RPG Maker*) is not a saga. In a saga where most titles carry the brand,
+(*Cats*, *Happy*, *Visual Novel*, *RPG Maker*) is not a saga. Ask for the same studio,
+publisher or licence too. In a saga where most titles carry the brand,
 a game that does not carry it is a spin-off, not the next pillar (*CAYNE* in
 `STASIS.. CAYNE`), unless the franchise presents it as the continuation (*Supraworld* =
 `Supraland 03`).
@@ -263,12 +265,10 @@ the name most entries carry and one numbering. A series born from another whose
 titles do not carry the parent's name (*Persona* and *Shin Megami Tensei*) is a
 saga of its own. A creator's or licence's name (*Tom Clancy's*, *Sid Meier's*,
 *Marvel's*) does not make a saga, but it stays in the prefix if the titles carry it.
-The franchise shown on a store page is a hint, not proof: many games put a genre, a
-studio or a common word there (*Visual Novel*, *Test*). Ask for the same studio,
-publisher or licence too.
 
 **In-between (`NN.5`; `NN.5-k` with versions; `.3` and `.7` when there are
-two).** Only if all five hold:
+two).** Only if all five hold (except the case at the end of *Numbers that are not a
+position*):
 
 1. full game with its own app and price;
 2. same line (genre and gameplay);
@@ -324,8 +324,26 @@ saga name, trimming the subtitle when not needed: `Danganronpa. Another
 Episode`). Do not trim down to a word that only names a format (*VR*, *HD*, *Mod*):
 *The Room VR: A Dark Matter* keeps `VR A Dark Matter`. In themed categories keep the
 subtitle if other games on Steam share the title. Everything else in the franchise: other genre or approach, derived
-multiplayer, crossover, standalone VR or mobile. **Tools**: test servers, editors,
-SDKs, dedicated servers and soundtracks with their own app.
+multiplayer, crossover, standalone VR or mobile.
+
+**Tools**: test servers, editors, SDKs, dedicated servers and soundtracks with their
+own app. They are the last group of their saga, one dot more than the one before it,
+and keep the title of the game they belong to: `Index.. 2 Soundtrack`, `Index.. 2
+Dedicated Server`, `Index.. Editor`.
+
+* Steam's type tells them (`tool` or `music` in `steam-sort steam info`), not the title:
+  *Bonus Content*, *Official Score* and an audiobook can be `music`. The type is a hint
+  for tools: an episode merged into another game may also show as `tool`.
+* If the saga keeps its official names and the soundtrack or tool already falls behind
+  its game (*Title*, *Title 2*, *Title Soundtrack*), rename nothing. If a game from
+  outside the saga sits between them, only the tool is renamed: `Title. Soundtrack`.
+* If no other entry of its saga is in the lists, it keeps its official name.
+* A soundtrack of an adult or achievement-art game goes to that category, behind its game.
+* Tools of no game (Proton, Steam Linux Runtime, Steamworks Common Redistributables,
+  headset drivers) are `Zz Software.`.
+* Both accept a custom sort name like any game (*Properties > Customization*): seen in
+  the code of the Steam client, not tried yet. They only show in the library when its
+  type filter includes them.
 
 A sub-series or spin-off with a demo or another version uses codes like any other
 game: `Index. Purger 01-0` (demo), `Index. Purger 01-1`.
@@ -356,8 +374,8 @@ What to look for in a game with a subtitle instead of a number:
 * a collection of the first games (*Dadish Collection*): `01-03`;
 * another genre, a mobile or VR side game, a party or kart game: spin-off, as before.
 
-**Dots after the prefix** only order the groups behind the main line, from more
-to less important, with no limit (`.`, `..`, `...`). Usual order: sub-series,
+**Dots after the prefix** only order the groups behind the main line (except in a saga
+moved behind its neighbours, see step 4), from more to less important, with no limit (`.`, `..`, `...`). Usual order: sub-series,
 spin-offs, other groups, tools. The first existing group gets one dot and each
 following group one more; never leave empty levels. Without sub-series a
 spin-off gets one dot (`Devil May Cry. DmC`); with sub-series these get one
@@ -390,15 +408,31 @@ other prefixes for these categories, those win):
   Steam's *Adult Only Sexual Content* notice. Mature themes, occasional scenes or
   violence are not enough. An adult game always goes here, even if it belongs to
   a saga or is an achievement-art game (mention it under *Doubts*).
-  `steam-sort steam info "<title>"` shows the notice when the game is in the
-  user's Steam.
 * `Zy Achievements.` — games whose achievement icons form letters, text or
   symbols for profile showcases. Being an "achievement hunter" game is not enough.
+  Steam has no tag for them and no list is complete, so also use the registry and the
+  user's list of known games. The user adds a missing game with one registry line
+  (`Zy Achievements. Some Game -> Some Game`).
 * `Zz Software.` — programs and utilities that are not games.
+
+**What decides each category.** The title never does: *Hentai no Hero* or *Strip
+Miner* are not adult, and *Achievement Hunter* has no letters.
+
+| Category | Fact to look at | When it is missing |
+|---|---|---|
+| `Zx` | The *Adult Only Sexual Content* notice (descriptor 3; `steam-sort steam info "<title>"` shows it as `adult`; the store page can be ahead of Steam's local copy). | The developer's mature-content note on the store page: in if it describes explicit sex, or nudity as the main content; out if it only speaks of revealing outfits, suggestive themes or an occasional scene. *Frequent Nudity or Sexual Content* (descriptor 4) alone is not enough. A game without a page or a note goes to *Doubts*. |
+| `Zy` | The icons themselves (`https://steamcommunity.com/stats/<app>/achievements`). In: an alphabet, or a whole set of symbols (digits or 1 to 100, flags, emoticons, zodiac signs). Out: a loose word or a few letters, level numbers (`LVL 1` … `LVL 12`), drawings, one repeated icon. | The Steam curator *Letter Text & Symbol Achievement* describes the icons of several hundred games. A game missing from it can still belong here, and it also lists games with a word or two: read its description, being listed is not enough. Match by AppID: other studios reuse the same title (*ReX* and *REX*). Neither source says anything: *Doubts*. |
+| `Zz` | The type Steam gives the app (`application` in `steam info`; the library's *Software* filter). | Some utilities are filed as games: emulators, virtual tabletops, editors, launchers and players without play of their own go in too. Desktop pets, idlers, trainers and typing games stay games, and an `application` that is plainly a game stays out. |
+
+A series goes in whole when at least half of its games qualify; otherwise all of
+it stays with its saga, except the adult games, which always go to `Zx`. A demo
+follows its game. A commercial saga does not move to `Zy` because one entry has an
+alphabet among its achievements.
 
 Format: `Zx Adult. Name` for a single game; `Zx Adult. Series NN` for a series
 (two or more games on PC with the same base title, even if only one is in the
-lists; official episode number, or release order). In a series with official numbers, a title with a letter or word
+lists; official episode number, or release order; if the series cannot be verified, use
+the single format). In a series with official numbers, a title with a letter or word
 instead of a number keeps it (`Series 08`, `Series S`). A concrete hint that
 cannot be verified goes to *Doubts* without moving the game; an odd title is not a hint.
 
@@ -414,3 +448,4 @@ items, and a game listed twice under two spellings: it counts once), **Count** (
 (only if any: one line per case with the chosen option, the alternative and why it
 was rejected). If a case is not covered or two rules clash, decide, flag it under
 Doubts and close with **Rule proposal:** and a line ready to paste into the rules.
+A notice about a new version of the skill, if there is one, is the last line of all.

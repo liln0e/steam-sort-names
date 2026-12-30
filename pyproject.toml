@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "steam-sort-names"
-version = "0.7.0"
+version = "0.8.0"
 description = "Rules and a CLI for custom Steam library sort names that keep every franchise together and in order"
 readme = "README.md"
 license = "MIT"
@@ -34,9 +34,9 @@ Issues = "https://github.com/liln0e/steam-sort-names/issues"
 steam-sort = "steam_sort.cli:main"
 
 [tool.setuptools]
-# The agent skill lives in skill/ (easy to browse and copy) and is also shipped
+# The agent skill lives in skills/ (easy to browse and copy) and is also shipped
 # inside the package, so `steam-sort skill install` works without the repo.
-package-dir = { "" = "src", "steam_sort.skill_data" = "skill/steam-sort-names" }
+package-dir = { "" = "src", "steam_sort.skill_data" = "skills/steam-sort-names" }
 packages = ["steam_sort", "steam_sort.skill_data", "steam_sort.skill_data.references"]
 
 [tool.setuptools.package-data]
