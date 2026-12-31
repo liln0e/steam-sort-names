@@ -6,6 +6,12 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-31
+
+### Changed
+
+- Updated the copyright notice. The licence is still MIT and the tool works the same.
+
 ## [0.8.0] - 2026-12-30
 
 ### Added
@@ -192,7 +198,8 @@ First version (not published as a GitHub release).
 - The `steam-sort` CLI: `sort`, `compare`, `prefix`, `make`, `parse`, `check`, `diff` and `plan`, Python 3.10+ with no dependencies.
 - A case study and example files.
 
-[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/liln0e/steam-sort-names/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/liln0e/steam-sort-names/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/liln0e/steam-sort-names/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/liln0e/steam-sort-names/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/liln0e/steam-sort-names/compare/v0.5.0...v0.6.0

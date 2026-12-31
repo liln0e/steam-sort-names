@@ -82,7 +82,7 @@ library list. Tell the user to add the new games to their list afterwards.
 
 ## Tell the user about new versions
 
-This is version 0.8.0 of the skill. Once per conversation, after the answer is
+This is version 0.8.1 of the skill. Once per conversation, after the answer is
 ready, check if there is a newer one:
 
 * With web access, read the `version` number in
