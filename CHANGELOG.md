@@ -8,7 +8,7 @@ All notable changes to this project. The format follows
 
 ### Changed
 
-- README: the rules now rename 194 games in my library.
+- README: the number of renamed games is now a round figure (more than 190).
 
 ## [0.8.1] - 2026-12-31
 
