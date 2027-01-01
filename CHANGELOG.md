@@ -6,6 +6,10 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- README: the rules now rename 194 games in my library.
+
 ## [0.8.1] - 2026-12-31
 
 ### Changed

@@ -77,7 +77,7 @@ sagas before and after applying the rules.
   <img src="docs/img/before-after-life-is-strange.png" alt="Life is Strange split in two places by default, together with sort names" width="100%">
 </p>
 
-In total the rules renamed **191 games** across more than 30 sagas. The rest
+In total the rules renamed **194 games** across more than 30 sagas. The rest
 kept their official names because Steam already sorted them correctly.
 
 ## 🧩 The naming scheme
