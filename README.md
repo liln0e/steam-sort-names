@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="docs/img/banner.svg" alt="steam-sort-names: keep every saga in your Steam library together and in order" width="100%">
+  <img src="docs/img/banner.svg?v=2" alt="steam-sort-names: keep every saga in your Steam library together and in order" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/liln0e/steam-sort-names/actions/workflows/tests.yml"><img src="https://github.com/liln0e/steam-sort-names/actions/workflows/tests.yml/badge.svg" alt="Tests on Windows, macOS and Linux"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-c77dff" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/dependencies-none-ff7ab6" alt="No dependencies">
-  <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Agent%20Skills-open%20standard-9d4edd" alt="Agent Skills open standard"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7a2a6e" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-7A3E42" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/dependencies-none-6B6534" alt="No dependencies">
+  <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Agent%20Skills-open%20standard-403A66" alt="Agent Skills open standard"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-503031" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@ It comes as an **agent skill** that works in Claude, ChatGPT, Codex, Gemini,
 Antigravity, Copilot, Cursor, OpenCode or any chat AI, plus a small **Python CLI** for the parts that
 should not be left to guesswork.
 
-## 💜 Why I made this
+## Why I made this
 
 I wanted my Steam library to show my games in the order I'd actually play
 them, and Steam kept getting it wrong.
@@ -58,32 +58,32 @@ The rules grow with my library. Every time a new game doesn't fit, I refine
 them and write the decision down in the registry, so the next one is easy.
 
 My own library is where all of this gets tested. If you want to say hi, I'm
-[liln0e on Steam](https://steamcommunity.com/id/liln0e/) 🎮
+[liln0e on Steam](https://steamcommunity.com/id/liln0e/)
 
-## 🎮 The problem
+## The problem
 
 These images are built from my own library (about 540 games): the same
 sagas before and after applying the rules.
 
 <p align="center">
-  <img src="docs/img/before-after-resident-evil.png" alt="Resident Evil in Steam's default order versus with sort names" width="100%">
+  <img src="docs/img/before-after-resident-evil.png?v=2" alt="Resident Evil in Steam's default order versus with sort names" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/img/before-after-final-fantasy.png" alt="Final Fantasy: Lightning Returns lands 108 games away by default, together with sort names" width="100%">
+  <img src="docs/img/before-after-final-fantasy.png?v=2" alt="Final Fantasy: Lightning Returns lands 108 games away by default, together with sort names" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/img/before-after-life-is-strange.png" alt="Life is Strange split in two places by default, together with sort names" width="100%">
+  <img src="docs/img/before-after-life-is-strange.png?v=2" alt="Life is Strange split in two places by default, together with sort names" width="100%">
 </p>
 
 In total the rules renamed **more than 190 games** across more than 30 sagas. The rest
 kept their official names because Steam already sorted them correctly.
 
-## 🧩 The naming scheme
+## The naming scheme
 
 <p align="center">
-  <img src="docs/img/code-anatomy.png" alt="Anatomy of a sort name: prefix, pillar, in-between and version codes, and dots for sub-series and spin-offs" width="100%">
+  <img src="docs/img/code-anatomy.png?v=2" alt="Anatomy of a sort name: prefix, pillar, in-between and version codes, and dots for sub-series and spin-offs" width="100%">
 </p>
 
 Steam compares names character by character, ignoring case, with
@@ -127,7 +127,7 @@ The complete rules, with priorities, the step-by-step algorithm and the test
 for in-between games, are in
 [`references/algorithm.md`](skills/steam-sort-names/references/algorithm.md).
 
-## 🤖 Install in your AI
+## Install in your AI
 
 The skill follows the open [Agent Skills](https://agentskills.io) format, so
 the same files work everywhere. With the CLI installed, one command sets it up
@@ -148,7 +148,7 @@ steam-sort skill install
 | <img src="https://img.shields.io/badge/GitHub%20Copilot-6e40c9" alt=""> | `steam-sort skill install --for copilot` | ✅ ✅ ✅ |
 | <img src="https://img.shields.io/badge/Cursor-555555" alt=""> | `steam-sort skill install --for cursor` | ✅ ✅ ✅ |
 | <img src="https://img.shields.io/badge/OpenCode-555555" alt=""> | `steam-sort skill install --for opencode` (open source, local models) | ✅ ✅ ✅ |
-| <img src="https://img.shields.io/badge/any%20other%20AI-9d4edd" alt=""> | paste the prompt file into its instructions | 🌐 |
+| <img src="https://img.shields.io/badge/any%20other%20AI-403A66" alt=""> | paste the prompt file into its instructions | 🌐 |
 
 In Claude, install it as a plugin and new versions arrive by themselves. In
 Claude Code:
@@ -175,7 +175,7 @@ Then ask *"Sort my Steam library"* and give it your library list, your wishlist
 `sort name -> real name` lines plus the games it left alone, the skipped ones
 and any doubts.
 
-## 💻 The CLI
+## The CLI
 
 Install it once (it works the same on Windows, macOS and Linux; see the
 [install guide](docs/install.md#step-1--install-the-cli-windows-macos-linux)
@@ -186,7 +186,7 @@ uv tool install https://github.com/liln0e/steam-sort-names/archive/refs/heads/ma
 ```
 
 <p align="center">
-  <img src="docs/img/cli-demo.gif" alt="steam-sort comparing two titles, planning the Fallout saga and doing a dry run of steam apply" width="100%">
+  <img src="docs/img/cli-demo.gif?v=2" alt="steam-sort comparing two titles, planning the Fallout saga and doing a dry run of steam apply" width="100%">
 </p>
 
 The AI makes the judgement calls (what is a pillar, an arc, a spin-off). The
@@ -236,7 +236,7 @@ lines inside code blocks are read, so a registry can explain each decision in
 prose (see [examples/registry.md](examples/registry.md)).
 </details>
 
-## 🚀 Into Steam in one go
+## Into Steam in one go
 
 Pasting about 190 names one by one in *Properties → Sort as* is slow, so the CLI
 can write them all at once, straight into Steam's own file, and Steam uploads
@@ -258,7 +258,7 @@ and `wishlist check` confirms it.
 **Step by step, with how Steam stores the names and how to undo it:
 [docs/apply-in-steam.md](docs/apply-in-steam.md).**
 
-## 📖 How it was built
+## How it was built
 
 The rules were developed against my real library through **eight full test
 runs**, each in a clean session, until one came back with no doubts and no
@@ -266,7 +266,7 @@ rule proposals. Run 8 produced the same 191 renames as run 7. The whole
 process, with what each run uncovered, is in the
 [case study](docs/case-study.md).
 
-## 🔧 Development
+## Development
 
 ```bash
 git clone https://github.com/liln0e/steam-sort-names
