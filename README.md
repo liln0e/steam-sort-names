@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/banner.svg?v=2" alt="steam-sort-names: keep every saga in your Steam library together and in order" width="100%">
+  <img src="docs/img/banner.svg?v=3" alt="steam-sort-names: keep every saga in your Steam library together and in order" width="100%">
 </p>
 
 <p align="center">
